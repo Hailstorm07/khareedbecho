@@ -1,12 +1,9 @@
 # Buy & Sell Website for University Students
 
-
-
 ## Developer
 
 **Name:** Aniket Kumar Ketoghaniya  
 **Location:** Bhopal, Madhya Pradesh
-
 
 ---
 ## Using Tech:
