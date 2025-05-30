@@ -1,7 +1,11 @@
 # Buy & Sell Website for University Students
 
 
-[Sheikh_Istiyak_Anik_2014755004_Software_development_and_Project_management.pptx](https://github.com/user-attachments/files/17921449/Sheikh_Istiyak_Anik_2014755004_Software_development_and_Project_management.pptx)
+
+## Developer
+
+**Name:** Aniket Kumar Ketoghaniya  
+**Location:** Bhopal, Madhya Pradesh
 
 
 ---
