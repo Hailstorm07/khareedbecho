@@ -1,0 +1,206 @@
+/**
+ * Bootstrap 3 to Bootstrap 5 Compatibility Layer
+ * This file provides compatibility for Bootstrap 3 classes that have been renamed or modified in Bootstrap 5
+ * Updated for complete grid system compatibility
+ */
+
+/* Grid System Compatibility */
+/* col-xs-* in Bootstrap 3 is now col-* in Bootstrap 5 */
+.col-xs-1, .col-xs-2, .col-xs-3, .col-xs-4, .col-xs-5, .col-xs-6, .col-xs-7, .col-xs-8, .col-xs-9, .col-xs-10, .col-xs-11, .col-xs-12 {
+  position: relative;
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+.col-xs-12 { flex: 0 0 100%; max-width: 100%; }
+.col-xs-11 { flex: 0 0 91.666667%; max-width: 91.666667%; }
+.col-xs-10 { flex: 0 0 83.333333%; max-width: 83.333333%; }
+.col-xs-9 { flex: 0 0 75%; max-width: 75%; }
+.col-xs-8 { flex: 0 0 66.666667%; max-width: 66.666667%; }
+.col-xs-7 { flex: 0 0 58.333333%; max-width: 58.333333%; }
+.col-xs-6 { flex: 0 0 50%; max-width: 50%; }
+.col-xs-5 { flex: 0 0 41.666667%; max-width: 41.666667%; }
+.col-xs-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
+.col-xs-3 { flex: 0 0 25%; max-width: 25%; }
+.col-xs-2 { flex: 0 0 16.666667%; max-width: 16.666667%; }
+.col-xs-1 { flex: 0 0 8.333333%; max-width: 8.333333%; }
+
+/* Bootstrap 3 push/pull classes */
+.col-xs-push-12 { left: 100%; }
+.col-xs-push-11 { left: 91.666667%; }
+.col-xs-push-10 { left: 83.333333%; }
+.col-xs-push-9 { left: 75%; }
+.col-xs-push-8 { left: 66.666667%; }
+.col-xs-push-7 { left: 58.333333%; }
+.col-xs-push-6 { left: 50%; }
+.col-xs-push-5 { left: 41.666667%; }
+.col-xs-push-4 { left: 33.333333%; }
+.col-xs-push-3 { left: 25%; }
+.col-xs-push-2 { left: 16.666667%; }
+.col-xs-push-1 { left: 8.333333%; }
+.col-xs-push-0 { left: 0; }
+
+.col-xs-pull-12 { right: 100%; }
+.col-xs-pull-11 { right: 91.666667%; }
+.col-xs-pull-10 { right: 83.333333%; }
+.col-xs-pull-9 { right: 75%; }
+.col-xs-pull-8 { right: 66.666667%; }
+.col-xs-pull-7 { right: 58.333333%; }
+.col-xs-pull-6 { right: 50%; }
+.col-xs-pull-5 { right: 41.666667%; }
+.col-xs-pull-4 { right: 33.333333%; }
+.col-xs-pull-3 { right: 25%; }
+.col-xs-pull-2 { right: 16.666667%; }
+.col-xs-pull-1 { right: 8.333333%; }
+.col-xs-pull-0 { right: 0; }
+
+.col-xs-offset-12 { margin-left: 100%; }
+.col-xs-offset-11 { margin-left: 91.666667%; }
+.col-xs-offset-10 { margin-left: 83.333333%; }
+.col-xs-offset-9 { margin-left: 75%; }
+.col-xs-offset-8 { margin-left: 66.666667%; }
+.col-xs-offset-7 { margin-left: 58.333333%; }
+.col-xs-offset-6 { margin-left: 50%; }
+.col-xs-offset-5 { margin-left: 41.666667%; }
+.col-xs-offset-4 { margin-left: 33.333333%; }
+.col-xs-offset-3 { margin-left: 25%; }
+.col-xs-offset-2 { margin-left: 16.666667%; }
+.col-xs-offset-1 { margin-left: 8.333333%; }
+.col-xs-offset-0 { margin-left: 0; }
+
+/* Panel to Card Conversion */
+.panel { margin-bottom: 1rem; background-color: #fff; border: 1px solid rgba(0,0,0,.125); border-radius: 0.25rem; }
+.panel-body { padding: 1rem; }
+.panel-heading { padding: 0.75rem 1.25rem; background-color: rgba(0,0,0,.03); border-bottom: 1px solid rgba(0,0,0,.125); }
+.panel-title { margin-bottom: 0; font-size: 1rem; color: inherit; }
+.panel-footer { padding: 0.75rem 1.25rem; background-color: rgba(0,0,0,.03); border-top: 1px solid rgba(0,0,0,.125); }
+
+/* Button Classes */
+.btn-default { color: #212529; background-color: #f8f9fa; border-color: #f8f9fa; }
+.btn-default:hover { color: #212529; background-color: #e2e6ea; border-color: #dae0e5; }
+
+/* Contextual Colors */
+.text-muted { color: #6c757d !important; }
+
+/* Spacing Classes */
+.m-t-xs { margin-top: 0.25rem !important; }
+.m-r-xs { margin-right: 0.25rem !important; }
+.m-b-xs { margin-bottom: 0.25rem !important; }
+.m-l-xs { margin-left: 0.25rem !important; }
+.m-t-sm { margin-top: 0.5rem !important; }
+.m-r-sm { margin-right: 0.5rem !important; }
+.m-b-sm { margin-bottom: 0.5rem !important; }
+.m-l-sm { margin-left: 0.5rem !important; }
+.m-t-md { margin-top: 1rem !important; }
+.m-r-md { margin-right: 1rem !important; }
+.m-b-md { margin-bottom: 1rem !important; }
+.m-l-md { margin-left: 1rem !important; }
+
+/* Responsive Utilities - Bootstrap 5 equivalents */
+/* Bootstrap 3 to Bootstrap 5 visibility classes mapping */
+
+/* hidden-* classes */
+.hidden-xs { display: none !important; }
+@media (min-width: 576px) { .hidden-xs { display: block !important; } }
+
+.hidden-sm { display: block !important; }
+@media (min-width: 576px) and (max-width: 767.98px) { .hidden-sm { display: none !important; } }
+
+.hidden-md { display: block !important; }
+@media (min-width: 768px) and (max-width: 991.98px) { .hidden-md { display: none !important; } }
+
+.hidden-lg { display: block !important; }
+@media (min-width: 992px) { .hidden-lg { display: none !important; } }
+
+/* visible-* classes */
+.visible-xs { display: block !important; }
+@media (min-width: 576px) { .visible-xs { display: none !important; } }
+
+.visible-sm { display: none !important; }
+@media (min-width: 576px) and (max-width: 767.98px) { .visible-sm { display: block !important; } }
+
+.visible-md { display: none !important; }
+@media (min-width: 768px) and (max-width: 991.98px) { .visible-md { display: block !important; } }
+
+.visible-lg { display: none !important; }
+@media (min-width: 992px) { .visible-lg { display: block !important; } }
+
+/* Bootstrap 5 display utilities for reference:
+.d-none
+.d-inline
+.d-inline-block
+.d-block
+.d-table
+.d-table-row
+.d-table-cell
+.d-flex
+.d-inline-flex
+
+With responsive variants:
+.d-{breakpoint}-none
+.d-{breakpoint}-inline
+.d-{breakpoint}-inline-block
+.d-{breakpoint}-block
+.d-{breakpoint}-table
+.d-{breakpoint}-table-row
+.d-{breakpoint}-table-cell
+.d-{breakpoint}-flex
+.d-{breakpoint}-inline-flex
+
+Where {breakpoint} is sm, md, lg, xl, or xxl
+*/
+
+/* Navbar Compatibility */
+.navbar-toggle { display: none; }
+
+/* Form Controls */
+.control-label { margin-bottom: 0.5rem; }
+.form-horizontal .control-label { text-align: right; }
+
+/* Wells */
+.well { padding: 1.25rem; background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 0.25rem; }
+.well-lg { padding: 1.5rem; }
+.well-sm { padding: 0.75rem; }
+
+/* Responsive Embeds */
+.embed-responsive-16by9 { padding-bottom: 56.25%; }
+.embed-responsive-4by3 { padding-bottom: 75%; }
+
+/* Glyphicons to Bootstrap Icons Mapping */
+/* Note: You'll need to manually replace glyphicon references with Bootstrap Icons in your HTML */
+
+/* Alerts */
+.alert-dismissable { padding-right: 4rem; }
+.alert-dismissable .close { position: absolute; top: 0; right: 0; padding: 0.75rem 1.25rem; color: inherit; }
+
+/* Input Groups */
+.input-group-addon { padding: 0.375rem 0.75rem; margin-bottom: 0; font-size: 1rem; font-weight: 400; line-height: 1.5; color: #495057; text-align: center; background-color: #e9ecef; border: 1px solid #ced4da; border-radius: 0.25rem; }
+
+/* Thumbnails */
+.thumbnail { display: block; padding: 0.25rem; background-color: #fff; border: 1px solid #dee2e6; border-radius: 0.25rem; max-width: 100%; height: auto; }
+
+/* Labels */
+.label { display: inline-block; padding: 0.25em 0.4em; font-size: 75%; font-weight: 700; line-height: 1; text-align: center; white-space: nowrap; vertical-align: baseline; border-radius: 0.25rem; }
+.label-default { background-color: #6c757d; }
+.label-primary { background-color: #007bff; }
+.label-success { background-color: #28a745; }
+.label-info { background-color: #17a2b8; }
+.label-warning { background-color: #ffc107; }
+.label-danger { background-color: #dc3545; }
+
+/* Badges */
+.badge { display: inline-block; padding: 0.25em 0.4em; font-size: 75%; font-weight: 700; line-height: 1; text-align: center; white-space: nowrap; vertical-align: baseline; border-radius: 0.25rem; }
+
+/* Carousel */
+.carousel-control.left, .carousel-control.right { background-image: none; }
+
+/* Utilities */
+.center-block { display: block; margin-left: auto; margin-right: auto; }
+.pull-right { float: right !important; }
+.pull-left { float: left !important; }
+.hide { display: none !important; }
+.show { display: block !important; }
+.invisible { visibility: hidden; }
+.text-hide { font: 0/0 a; color: transparent; text-shadow: none; background-color: transparent; border: 0; }
+.affix { position: fixed; }

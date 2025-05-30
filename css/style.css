@@ -1,0 +1,2257 @@
+* {
+    margin: 0;
+    padding: 0;
+    outline: 0;
+}
+
+.btn-info:hover {
+    color: #FFFFFF;
+    background-color: #3700b3; 
+    border-color: #3700b3;
+}
+
+body{
+	background-color:#E8E8E8;
+}
+.fwhite{
+	background-color:#FFF;
+}
+
+
+:focus {
+    outline: 3px solid #4d90fe !important;
+    outline-offset: 2px !important;
+}
+
+/* Ensure sufficient color contrast */
+/* Modern Header Styling */
+.site-header {
+    background: linear-gradient(135deg, #5000c9 0%, #3700b3 100%);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.site-header .navbar {
+    padding: 12px 0;
+}
+
+.site-header .navbar-brand {
+    display: flex;
+    align-items: center;
+    margin-right: 2rem;
+}
+
+.header-logo {
+    height: 36px;
+    width: auto;
+    margin-right: 10px;
+    transition: transform 0.3s ease;
+}
+
+.site-header .navbar-brand:hover .header-logo {
+    transform: scale(1.05);
+}
+
+.brand-text {
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+}
+
+.logo-img {
+    height: 40px;
+    width: auto;
+    max-width: 100%;
+    display: inline-block !important;
+    vertical-align: middle;
+    margin-right: 5px;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.btn-info {
+    font-weight: bolder;
+    color: #fff;
+    background-color: #5000c9; 
+    border-color: #5000c9;
+}
+
+.btn-info:hover {
+    color: #FFFFFF;
+    background-color: #3700b3; 
+    border-color: #3700b3;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.form-control:focus {
+    border-color: #4d90fe;
+    box-shadow: 0 0 0 0.25rem rgba(77, 144, 254, 0.25);
+}
+
+a {
+    color: #0047a0; 
+    text-decoration: underline; 
+}
+
+a:hover, a:focus {
+    color: #00305e; 
+    text-decoration: underline;
+}
+
+#header a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+#header a:hover, #header a:focus {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.invalid-feedback {
+    color: #dc3545; 
+    font-weight: bold; 
+}
+
+/* Ensure form labels have sufficient contrast */
+.form-label {
+    color: #212529; /* Dark gray, almost black */
+    font-weight: 500; /* Slightly bolder than normal */
+}
+
+/* Ensure form help text has sufficient contrast */
+.form-text {
+    color: #343a40; /* Much darker gray for better contrast */
+}
+
+/* Ensure buttons have sufficient contrast */
+.btn-primary {
+    background-color: #0047a0; /* Darker blue for better contrast */
+    border-color: #0047a0;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: #00305e; /* Even darker on hover/focus for better contrast */
+    border-color: #00305e;
+}
+
+/* Ensure form validation states have sufficient contrast */
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.form-control.is-valid {
+    border-color: #198754;
+}
+
+/* Ensure alert messages have sufficient contrast */
+.alert-danger {
+    color: #5a171d; /* Darker red for better contrast */
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+.alert-success {
+    color: #0d3c17; /* Darker green for better contrast */
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+}
+.sadi {
+    background-color: #9523ca;
+    color: #ffffff; /* Changed from #673500 for better contrast */
+}
+
+.pdt {
+    padding: 10px;
+}
+#adv-search{
+	border:2px solid #5000c9; /* Updated from #8B008B for consistency */
+	border-radius:5px;
+}
+
+.bannar {
+    margin-top: 5px;
+    margin-bottom: 5px;
+    background-color: #FFF;
+    padding: 5px;
+    display: flex; /* Use flexbox to center the image */
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+}
+
+.bannar img.img-responsive1 {
+    max-width: 50%;
+    height: auto;
+}
+#category {
+    margin-top: 20px;
+	margin-bottom:20px;
+}
+.sbar {
+    background-color: #FFF;
+    padding: 20px;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 20px; /* Add padding to both sides */
+}
+
+.larger-input {
+    font-size: 16px; /* Adjust the font size as needed */
+    padding: 12px; /* Adjust the padding as needed */
+    width: 100%; /* Ensure the input takes full width within the search-bar */
+}
+
+.asbar{
+	background-color:#FFF;
+	border:2px solid #E8E8E8;
+	padding:40px;
+}
+.rbar{
+	background-color:#FFF;
+	border-top:2px solid #E8E8E8;
+	padding:20px;
+}
+.madd{
+	background-color:#FFF;
+	border:2px solid #E8E8E8;
+	padding:15px;
+}
+.media{
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+}
+.bottom{
+	padding:50px;
+}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+}
+.bfoot{
+	padding:20px 50px;
+} 
+ul{
+	list-style:none;
+}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+}
+.zfoot{
+	padding:0px 50px;
+}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+}
+.fimg{
+	float:right;
+	margin-top:-30px;
+}
+
+.hcontent{
+	background-color:#FFF;
+}
+.map{
+	float:left;
+	width:50%;
+}
+#pcontent{
+	background-color:#E8E8E8;
+}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+}
+.icon:hover{
+	text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+}
+
+/* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+.social_login, .signup{
+    padding:10px;
+    border:#dedede 1px solid; 
+    border-radius:10px;
+    background-color: #ffffff; /* Added for better contrast with text */
+    color: #212529; /* Dark text for contrast with white background */
+}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+	position: relative;
+}
+.contact-link ul li{
+	list-style: none;
+	margin-right: 7px;
+	max-width: 220px;
+	background-color: #5000c9; /* Updated from #50128e for consistency */
+	padding:10px;
+	border-radius:10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.contact-link ul li a{
+	color: #ffffff; /* Ensure links are white for contrast */
+}
+.contact-link ul li a img{
+	border-radius: 4px;
+	box-shadow: 0px 0px 1px 0px #e5e5e5;
+	transform: rotate(-720deg);
+	transition: transform 1.5s ease-in-out;
+	-webkit-filter: grayscale(1);
+	-moz-filter: grayscale(1);
+	filter: grayscale(1);
+}
+.contact-link ul li a img:hover{
+	transform: rotate(720deg);
+	transition: transform 1.5s ease-in-out;
+	-webkit-filter: grayscale(0);
+	-moz-filter: grayscale(0);
+	filter: grayscale(0);
+}
+
+/*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+}
+#dtailright{
+	margin:10px;
+	padding:20px;
+}
+#dtailright img{
+	padding-left:50px;
+}
+.social li {
+	background: none repeat scroll 0 0 #5000c9; /* Updated from #CC99CC for better contrast */
+	border: 2px solid #3700b3; /* Updated from #663399 for consistency */
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #3700b3; /* Updated from #009999 for consistency */
+	border: 2px solid #5000c9; /* Updated from #CC99CC for consistency */
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost {
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color:#50128e;
+			 padding:10px;
+			 border-radius:10px;
+}
+	
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #663399;
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}
+		.contact-link ul li a img{
+			border-radius: 4px;
+			box-shadow: 0px 0px 1px 0px #e5e5e5;
+			transform: rotate(-720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(1);
+			-moz-filter: grayscale(1);
+			filter: grayscale(1);
+	
+		}
+		.contact-link ul li a img:hover{
+			transform: rotate(720deg);
+			transition: transform 1.5s ease-in-out;
+			-webkit-filter: grayscale(0);
+			-moz-filter: grayscale(0);
+			filter: grayscale(0);
+		}
+
+ /*---detailpage--*/
+#detailp{
+	background-color:#FFF;
+	}
+#dteailview{
+	margin:10px;
+	padding:15px;
+	border:1px solid #5000c9; /* Updated from #663399 for consistency */
+	}
+#dtailright{
+	margin:10px;
+	padding:20px;
+	}
+#dtailright img{
+	padding-left:50px}
+	.social li {
+	background: none repeat scroll 0 0 #CC99CC;
+	border: 2px solid #663399;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	-o-border-radius: 50%;
+	-ms-border-radius: 50%;
+	border-radius: 50%;
+	float: left;
+	height: 36px;
+	line-height: 36px;
+	margin: 0 8px 0 0;
+	padding: 0;
+	text-align: center;
+	width: 36px;
+	transition: all 0.5s ease 0s;
+	-moz-transition: all 0.5s ease 0s;
+	-webkit-transition: all 0.5s ease 0s;
+	-ms-transition: all 0.5s ease 0s;
+	-o-transition: all 0.5s ease 0s;
+}
+.social li:hover {
+	background: none repeat scroll 0 0 #009999;
+	border: 2px solid #CC99CC;
+	transition:2s;
+	transform: scale(1.15) rotate(360deg);
+	-webkit-transform: scale(1.1) rotate(360deg);
+	-moz-transform: scale(1.1) rotate(360deg);
+	-ms-transform: scale(1.1) rotate(360deg);
+	-o-transform: scale(1.1) rotate(360deg);
+}
+/*---for adpost---*/
+#adpost{
+	background-color: #5000c9; /* Consistent with our improved color scheme */
+	margin: 10px 120px;
+	padding: 15px;
+	border: 2px solid #3700b3;
+	border-radius: 10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+}
+/*-------Image Upload---*/
+
+.btn-file {
+    position: relative;
+    overflow: hidden;
+}
+.btn-file input[type=file] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 50%;
+    min-height: 50%;
+    font-size: 100px;
+    text-align: right;
+    filter: alpha(opacity=0);
+    opacity: 0;
+    outline: none;
+    background: white;
+    cursor: inherit;
+    display: block;
+}
+
+#img-upload{
+    width: 50%;
+}
+
+
+/* Fix the media section for better contrast */
+.media {
+    background-color: #5000c9; /* Darker purple for better contrast with white text */
+    border: 2px solid #5000c9;
+    padding: 10px;
+    color: #ffffff; /* Ensure text is white for contrast */
+}
+.media-object{
+	width:150px;
+	margin-right:20px;
+	}
+.bottom{
+	padding:50px;
+	}
+.btn-warning{
+	padding:10px;
+	color:#ffffff;
+	font-weight:bolder;
+	}
+/*login */
+.divider{
+  border-right: 1px solid #333;
+}
+	
+/*footer */
+.h{
+   width: 100%;
+   color: black;
+   height: 5px;
+   background-color: #5000c9; /* Consistent with our improved color scheme */
+}
+.afoot{
+	padding:20px 50px;
+	}
+.bfoot{
+	padding:20px 50px;
+	} 
+ul{
+	list-style:none;
+	}
+ul a{
+	color: #0047a0; /* Darker blue for better contrast */
+	}
+.zfoot{
+	padding:0px 50px;
+	}
+.text-primary a{
+	display:inline;
+	color: #0047a0; /* Updated from #06C for better contrast */
+	}
+.fimg{
+	float:right;
+	margin-top:-30px;}
+
+.hcontent{
+	background-color:#FFF;
+	}
+.map{
+	float:left;
+	width:50%;
+	}
+#pcontent{
+	background-color:#E8E8E8;
+	}
+	
+#iconbar{
+	margin:10px;
+	padding:15px;
+	}
+#iconbarf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	}
+.icon{
+	color: #5000c9; /* Updated from #6A287E for consistency */
+	}
+.icon:hover{
+text-decoration: none;
+}
+.iconf{
+	border:1px solid #5000c9; /* Updated from #6A287E for consistency */
+	margin:10px;
+	padding:15px;
+	margin-top:-10px;
+	}
+
+/* Css for User Sing up page*//* Css for User Sing up page*//* Css for User Sing up page*/
+
+.basic_user_log_area{
+	background-color: #5000c9; /* Updated from #b17bca for better contrast */
+	margin:20px 150px;
+	padding:15px;
+	border-radius:10px;
+	color: #ffffff; /* Ensure text is white for contrast */
+	}
+.social_login ,.signup{padding:10px;border:#dedede 1px solid; border-radius:10px;}
+.single_latest_pro{cursor:pointer;}
+.contact-link{
+			
+			position: relative;
+			
+		}
+		.contact-link ul li{
+			list-style: none;
+			margin-right: 7px;
+			 max-width: 220px;
+			 background-color: #5000c9; /* Updated from #50128e for consistency */
+			 padding:10px;
+			 border-radius:10px;
+}

@@ -1,0 +1,93 @@
+# Environment variables and configuration
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependency directories
+node_modules/
+vendor/
+bower_components/
+
+# User uploads (consider if you want these in version control)
+uploads/
+
+# Temporary files
+temp/
+tmp/
+.tmp/
+.cache/
+
+# Build outputs
+dist/
+build/
+
+# IDE and editor specific files
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+*.swp
+*.swo
+*~
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# PHP specific
+composer.phar
+phpunit.xml
+.phpunit.result.cache
+
+# Database dumps and backups
+*.sql
+*.sqlite
+*.sqlite3
+database/backups/
+
+# But keep schema files
+!database/schema.sql
+!database/migrations/*.sql
+
+# Compiled assets
+*.min.css
+*.min.js
+
+# Local configuration files
+config.local.php
+config.*.php
+!config.example.php
+
+# Session files
+sessions/
+
+# Cache files
+cache/
+
+# Sensitive information
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+
+# Package lock files (optional, depending on your workflow)
+# package-lock.json
+# yarn.lock
+
+# XAMPP specific
+.htaccess.local

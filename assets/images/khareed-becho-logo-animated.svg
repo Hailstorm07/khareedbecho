@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Logo Background -->
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A6FFF;stop-opacity:1">
+        <animate attributeName="stop-color" values="#4A6FFF;#9543FF;#4A6FFF" dur="3s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="100%" style="stop-color:#9543FF;stop-opacity:1">
+        <animate attributeName="stop-color" values="#9543FF;#4A6FFF;#9543FF" dur="3s" repeatCount="indefinite" />
+      </stop>
+    </linearGradient>
+  </defs>
+  
+  <!-- Shopping Bag Icon with Animation -->
+  <g transform="translate(10, 10) scale(0.8)">
+    <!-- Bag Handle -->
+    <path d="M10,15 L10,10 C10,5.581722 13.581722,2 18,2 C22.418278,2 26,5.581722 26,10 L26,15" 
+          stroke="url(#logoGradient)" 
+          stroke-width="3" 
+          fill="none" 
+          stroke-linecap="round" 
+          stroke-linejoin="round">
+      <animate attributeName="d" 
+               values="M10,15 L10,10 C10,5.581722 13.581722,2 18,2 C22.418278,2 26,5.581722 26,10 L26,15;
+                      M10,15 L10,8 C10,3.581722 13.581722,0 18,0 C22.418278,0 26,3.581722 26,8 L26,15;
+                      M10,15 L10,10 C10,5.581722 13.581722,2 18,2 C22.418278,2 26,5.581722 26,10 L26,15" 
+               dur="2s" 
+               repeatCount="indefinite" 
+               calcMode="spline"
+               keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" />
+    </path>
+    
+    <!-- Bag Body -->
+    <path d="M4,15 L32,15 L30,40 L6,40 L4,15 Z" 
+          stroke="url(#logoGradient)" 
+          stroke-width="3" 
+          fill="none" 
+          stroke-linecap="round" 
+          stroke-linejoin="round" />
+    
+    <!-- Exchange Arrows with Animation -->
+    <path d="M12,25 L24,25 M12,25 L16,21 M12,25 L16,29" 
+          stroke="url(#logoGradient)" 
+          stroke-width="2" 
+          fill="none" 
+          stroke-linecap="round" 
+          stroke-linejoin="round">
+      <animate attributeName="opacity" values="1;0.5;1" dur="1.5s" repeatCount="indefinite" />
+    </path>
+    
+    <path d="M24,33 L12,33 M24,33 L20,29 M24,33 L20,37" 
+          stroke="url(#logoGradient)" 
+          stroke-width="2" 
+          fill="none" 
+          stroke-linecap="round" 
+          stroke-linejoin="round">
+      <animate attributeName="opacity" values="0.5;1;0.5" dur="1.5s" repeatCount="indefinite" />
+    </path>
+  </g>
+  
+  <!-- Company Name with Animation -->
+  <text x="55" y="30" font-family="Arial, sans-serif" font-weight="bold" font-size="16">
+    <tspan fill="#4A6FFF">
+      Khareed
+      <animate attributeName="fill" values="#4A6FFF;#6A8FFF;#4A6FFF" dur="3s" repeatCount="indefinite" />
+    </tspan>
+    <tspan fill="#9543FF">
+      Becho
+      <animate attributeName="fill" values="#9543FF;#B563FF;#9543FF" dur="3s" repeatCount="indefinite" />
+    </tspan>
+  </text>
+  
+  <!-- Tagline with Animation -->
+  <text x="55" y="45" font-family="Arial, sans-serif" font-size="10" fill="#666">
+    <tspan>Buy & Sell Marketplace</tspan>
+    <animate attributeName="opacity" values="0.7;1;0.7" dur="2s" repeatCount="indefinite" />
+  </text>
+</svg> 

@@ -1,0 +1,67 @@
+/**
+ * Floating Profile Button Styles
+ */
+.floating-profile-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #007bff;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.floating-profile-btn i {
+    font-size: 24px;
+}
+
+.floating-profile-btn:hover {
+    background-color: #0056b3;
+    color: white;
+    transform: scale(1.1);
+}
+
+.floating-profile-btn.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.floating-profile-btn.pulse {
+    animation: pulse-animation 1s infinite;
+}
+
+@keyframes pulse-animation {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 15px rgba(0, 123, 255, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .floating-profile-btn {
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .floating-profile-btn i {
+        font-size: 20px;
+    }
+}

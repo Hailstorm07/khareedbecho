@@ -1,0 +1,236 @@
+{
+    "generated": "2025-05-14 08:16:51",
+    "assets": {
+        "css": {
+            "css\/bootstrap-compat.css": {
+                "minified": "css\/bootstrap-compat.min.css",
+                "originalSize": 8262,
+                "minifiedSize": 5746,
+                "reduction": 30.45,
+                "hash": "b2c5c0eb6ddec0df224189d7653e8da1",
+                "lastModified": 1747203408
+            },
+            "css\/bootstrap.css": {
+                "minified": "css\/bootstrap.min.css",
+                "originalSize": 121217,
+                "minifiedSize": 102545,
+                "reduction": 15.4,
+                "hash": "2ca5d1e06d265f51e3db2206b6b9d139",
+                "lastModified": 1747203408
+            },
+            "css\/bxslider.css": {
+                "minified": "css\/bxslider.min.css",
+                "originalSize": 450,
+                "minifiedSize": 341,
+                "reduction": 24.22,
+                "hash": "bf02df43ee15cead46267ee814a26e44",
+                "lastModified": 1747203408
+            },
+            "css\/form-progress.css": {
+                "minified": "css\/form-progress.min.css",
+                "originalSize": 8800,
+                "minifiedSize": 5936,
+                "reduction": 32.55,
+                "hash": "51684386130bb82946b09bd4353fc598",
+                "lastModified": 1747203408
+            },
+            "css\/image-optimization.css": {
+                "minified": "css\/image-optimization.min.css",
+                "originalSize": 878,
+                "minifiedSize": 675,
+                "reduction": 23.12,
+                "hash": "f4257a0e359d788c5f0e83c13b6772ee",
+                "lastModified": 1747203408
+            },
+            "css\/modern.css": {
+                "minified": "css\/modern.min.css",
+                "originalSize": 16895,
+                "minifiedSize": 11351,
+                "reduction": 32.81,
+                "hash": "ef0786d62d2788c93ba92a98b6465355",
+                "lastModified": 1747203408
+            },
+            "css\/normalize.css": {
+                "minified": "css\/normalize.min.css",
+                "originalSize": 9559,
+                "minifiedSize": 2450,
+                "reduction": 74.37,
+                "hash": "680bc36bbffea55ad67feee37add8e94",
+                "lastModified": 1747203408
+            },
+            "css\/owl.carousel.css": {
+                "minified": "css\/owl.carousel.min.css",
+                "originalSize": 1476,
+                "minifiedSize": 1180,
+                "reduction": 20.05,
+                "hash": "e4ab86bc61942dcf417351dc83b7fe54",
+                "lastModified": 1747203408
+            },
+            "css\/owl.theme.css": {
+                "minified": "css\/owl.theme.min.css",
+                "originalSize": 1665,
+                "minifiedSize": 1154,
+                "reduction": 30.69,
+                "hash": "b15e33b197076f72ac8847496a52680a",
+                "lastModified": 1747203408
+            },
+            "css\/owl.transitions.css": {
+                "minified": "css\/owl.transitions.min.css",
+                "originalSize": 4476,
+                "minifiedSize": 3699,
+                "reduction": 17.36,
+                "hash": "d3cae09d3a2a739d57ba673b3c84db71",
+                "lastModified": 1747203408
+            },
+            "css\/pagination-bootstrap5.css": {
+                "minified": "css\/pagination-bootstrap5.min.css",
+                "originalSize": 1648,
+                "minifiedSize": 1013,
+                "reduction": 38.53,
+                "hash": "dfcfed674d78e51815decb4a8faf7f6c",
+                "lastModified": 1747203408
+            },
+            "css\/responsive-components.css": {
+                "minified": "css\/responsive-components.min.css",
+                "originalSize": 2944,
+                "minifiedSize": 1599,
+                "reduction": 45.69,
+                "hash": "8896be88b0fe6a6fa9a7b899d18ad3e3",
+                "lastModified": 1747203408
+            },
+            "css\/slicknav.css": {
+                "minified": "css\/slicknav.min.css",
+                "originalSize": 2879,
+                "minifiedSize": 2248,
+                "reduction": 21.92,
+                "hash": "abd09ccb969b6712fc0cd68386ec421d",
+                "lastModified": 1747203409
+            },
+            "css\/style.css": {
+                "minified": "css\/style.min.css",
+                "originalSize": 46264,
+                "minifiedSize": 29685,
+                "reduction": 35.84,
+                "hash": "fd326871959c8ed44d4a2963b7a7aa19",
+                "lastModified": 1747203409
+            }
+        },
+        "js": {
+            "js\/form-validation.js": {
+                "minified": "js\/form-validation.min.js",
+                "originalSize": 6269,
+                "minifiedSize": 3521,
+                "reduction": 43.83,
+                "hash": "3eff826b6867d473c0177668aeb333a1",
+                "lastModified": 1747203409
+            },
+            "js\/image-optimization.js": {
+                "minified": "js\/image-optimization.min.js",
+                "originalSize": 9262,
+                "minifiedSize": 6071,
+                "reduction": 34.45,
+                "hash": "8ad0c9d9213df00e85a49b87ab2bd23d",
+                "lastModified": 1747203409
+            },
+            "js\/jquery.paging.js": {
+                "minified": "js\/jquery.paging.min.js",
+                "originalSize": 21153,
+                "minifiedSize": 5934,
+                "reduction": 71.95,
+                "hash": "e5261b897eb985a938ad97ef4cc4e08e",
+                "lastModified": 1747203409
+            },
+            "js\/main.js": {
+                "minified": "js\/main.min.js",
+                "originalSize": 11107,
+                "minifiedSize": 6909,
+                "reduction": 37.8,
+                "hash": "fb379251a37a7f320d7a63b28cc5727b",
+                "lastModified": 1747203409
+            },
+            "js\/modern.js": {
+                "minified": "js\/modern.min.js",
+                "originalSize": 9526,
+                "minifiedSize": 6396,
+                "reduction": 32.86,
+                "hash": "976c37aedd622164717e8d5ecfedd380",
+                "lastModified": 1747203409
+            },
+            "js\/profile-button.js": {
+                "minified": "js\/profile-button.min.js",
+                "originalSize": 1336,
+                "minifiedSize": 687,
+                "reduction": 48.58,
+                "hash": "46cb6b46f0ec2e072903aa908e685073",
+                "lastModified": 1747203410
+            },
+            "js\/real-time-validation.js": {
+                "minified": "js\/real-time-validation.min.js",
+                "originalSize": 13616,
+                "minifiedSize": 7201,
+                "reduction": 47.11,
+                "hash": "88b412c947d345f03c307345d4753d4f",
+                "lastModified": 1747203410
+            },
+            "js\/signup-validation.js": {
+                "minified": "js\/signup-validation.min.js",
+                "originalSize": 11198,
+                "minifiedSize": 5573,
+                "reduction": 50.23,
+                "hash": "eacfa3181fc27f7d9cc105a8ab404b53",
+                "lastModified": 1747203410
+            }
+        },
+        "images": {
+            "images\/default-avatar.svg": {
+                "originalSize": 1438,
+                "optimizedSize": 1438,
+                "reduction": 0,
+                "hash": "5af37999ea79c3cb2a0ef2c31e04b7d3",
+                "lastModified": 1746627148
+            },
+            "images\/favicon.svg": {
+                "originalSize": 792,
+                "optimizedSize": 792,
+                "reduction": 0,
+                "hash": "2b0e2a8f175e81bde7081b594dcf26c3",
+                "lastModified": 1746332563
+            },
+            "images\/logo-footer.svg": {
+                "originalSize": 1274,
+                "optimizedSize": 1274,
+                "reduction": 0,
+                "hash": "ea1d8388fbd4a51c3d251796d5a5cbc7",
+                "lastModified": 1746332726
+            },
+            "images\/logo-simple.svg": {
+                "originalSize": 350,
+                "optimizedSize": 350,
+                "reduction": 0,
+                "hash": "a9c9313728261caa093bb358c4cdf00f",
+                "lastModified": 1746335341
+            },
+            "images\/logo.svg": {
+                "originalSize": 1274,
+                "optimizedSize": 1274,
+                "reduction": 0,
+                "hash": "ea1d8388fbd4a51c3d251796d5a5cbc7",
+                "lastModified": 1746535399
+            },
+            "images\/placeholder.svg": {
+                "originalSize": 920,
+                "optimizedSize": 920,
+                "reduction": 0,
+                "hash": "31cf55c0e2303f73b533baece13989da",
+                "lastModified": 1746686495
+            },
+            "images\/icons\/icon-192x192.svg": {
+                "originalSize": 941,
+                "optimizedSize": 941,
+                "reduction": 0,
+                "hash": "7ef9fcbf805af329a69e6a83d069dd91",
+                "lastModified": 1746686024
+            }
+        }
+    }
+}

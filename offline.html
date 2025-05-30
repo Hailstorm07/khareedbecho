@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Khareed Becho</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --text-color: #333;
+            --bg-color: #f8f9fa;
+            --card-bg: #fff;
+            --border-color: #dee2e6;
+        }
+        
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .offline-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+        
+        .offline-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        p {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #3d8b40;
+        }
+        
+        .cached-content {
+            margin-top: 2rem;
+            width: 100%;
+        }
+        
+        .cached-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+        
+        .cached-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+        }
+        
+        .cached-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .cached-list li:last-child {
+            border-bottom: none;
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <div class="offline-card">
+            <div class="offline-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                    <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                    <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                    <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+                    <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                    <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                </svg>
+            </div>
+            <h1>You're Offline</h1>
+            <p>It looks like you've lost your internet connection. Don't worry, you can still access previously visited pages from Khareed Becho.</p>
+            <button class="btn" id="reloadButton">Try Again</button>
+            
+            <div class="cached-content" id="cachedContent">
+                <h2 class="cached-title">Available Offline</h2>
+                <ul class="cached-list" id="cachedList">
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        
+        document.getElementById('reloadButton').addEventListener('click', function() {
+            window.location.reload();
+        });
+        
+        async function listCachedPages() {
+            if ('caches' in window) {
+                try {
+                    const cache = await caches.open('khareed-becho-v1');
+                    const cachedRequests = await cache.keys();
+                    const cachedPages = cachedRequests.filter(request => {
+                        return request.url.endsWith('.php') || 
+                               request.url.endsWith('.html') || 
+                               request.url.endsWith('/');
+                    });
+                    
+                    const cachedList = document.getElementById('cachedList');
+                    
+                    if (cachedPages.length > 0) {
+                        cachedPages.forEach(request => {
+                            const url = new URL(request.url);
+                            const pathName = url.pathname;
+                            const listItem = document.createElement('li');
+                            const link = document.createElement('a');
+                            link.href = request.url;
+                            link.textContent = pathName === '/' ? 'Home Page' : pathName.split('/').pop();
+                            listItem.appendChild(link);
+                            cachedList.appendChild(listItem);
+                        });
+                    } else {
+                        document.getElementById('cachedContent').style.display = 'none';
+                    }
+                } catch (error) {
+                    console.error('Error listing cached pages:', error);
+                    document.getElementById('cachedContent').style.display = 'none';
+                }
+            } else {
+                document.getElementById('cachedContent').style.display = 'none';
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            listCachedPages();
+        });
+    </script>
+</body>
+</html>

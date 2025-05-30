@@ -1,0 +1,65 @@
+/**
+ * KhareedBecho Logo Styling
+ */
+
+.logo-img {
+  max-height: 40px;
+  transition: transform 0.3s ease;
+}
+
+.logo-img:hover {
+  transform: scale(1.05);
+}
+
+/* Custom branding colors */
+:root {
+  --kb-primary: #4A6FFF;
+  --kb-secondary: #9543FF;
+  --kb-gradient: linear-gradient(135deg, var(--kb-primary), var(--kb-secondary));
+}
+
+/* Apply the branding colors to various elements */
+.btn-primary {
+  background-color: var(--kb-primary);
+  border-color: var(--kb-primary);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+  background-color: #3A5FEF;
+  border-color: #3A5FEF;
+}
+
+.text-primary {
+  color: var(--kb-primary) !important;
+}
+
+.bg-primary {
+  background-color: var(--kb-primary) !important;
+}
+
+/* Gradient text for special elements */
+.gradient-text {
+  background: var(--kb-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+/* Logo in footer */
+.footer-logo {
+  max-width: 150px;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+/* Animated logo for loading screens */
+@keyframes logo-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.animated-logo {
+  animation: logo-pulse 2s infinite ease-in-out;
+} 

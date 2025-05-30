@@ -1,0 +1,64 @@
+/**
+ * Bootstrap 5 Pagination Styles
+ * Custom styling for pagination components to enhance the default Bootstrap 5 styles
+ */
+
+/* Base pagination container */
+.pagination-responsive {
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+/* Page items */
+.pagination-responsive .page-item .page-link {
+    color: var(--bs-primary);
+    background-color: var(--bs-white);
+    border-color: var(--bs-gray-300);
+    transition: all 0.2s ease-in-out;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* Active state */
+.pagination-responsive .page-item.active .page-link {
+    color: var(--bs-white);
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+/* Hover state */
+.pagination-responsive .page-item:not(.active):not(.disabled) .page-link:hover {
+    color: var(--bs-primary);
+    background-color: var(--bs-gray-100);
+    border-color: var(--bs-primary);
+    z-index: 2;
+}
+
+/* Disabled state */
+.pagination-responsive .page-item.disabled .page-link {
+    color: var(--bs-gray-500);
+    background-color: var(--bs-gray-100);
+    border-color: var(--bs-gray-200);
+    cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .pagination-responsive {
+        justify-content: center;
+    }
+    
+    .pagination-responsive .page-link {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.85rem;
+    }
+}
+
+/* Maintain the original pagination ID for backward compatibility */
+#pagingg .pagination {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+}

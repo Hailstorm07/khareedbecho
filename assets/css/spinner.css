@@ -1,0 +1,89 @@
+/**
+ * KhareedBecho Loading Spinner
+ */
+
+.kb-spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: rgba(255, 255, 255, 0.9);
+  z-index: 9999;
+}
+
+.kb-spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgba(74, 111, 255, 0.2);
+  border-radius: 50%;
+  border-top-color: #4A6FFF;
+  border-bottom-color: #9543FF;
+  animation: kb-spinner 1.2s ease-in-out infinite;
+}
+
+.kb-spinner-logo {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  animation: kb-spinner-pulse 2s ease-in-out infinite;
+}
+
+@keyframes kb-spinner {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kb-spinner-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* Overlay for page loading */
+.kb-page-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.9);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.3s ease-out, visibility 0.3s ease-out;
+}
+
+.kb-page-loading.loaded {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.kb-loading-text {
+  margin-top: 20px;
+  font-size: 16px;
+  color: #4A6FFF;
+  font-weight: bold;
+  background: linear-gradient(135deg, #4A6FFF, #9543FF);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+} 

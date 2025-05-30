@@ -1,0 +1,346 @@
+.
+
+
+
+
+
+
+
+/* Form Progress Indicator Styles */
+.form-progress {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 1;
+}
+
+.form-progress::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #e9ecef;
+    z-index: -1;
+}
+
+.progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    flex: 1;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #e9ecef;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-bottom: 10px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.step-text {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+/* Active step */
+.progress-step.active .step-circle {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.progress-step.active .step-text {
+    color: #007bff;
+    font-weight: 600;
+}
+
+/* Completed step */
+.progress-step.completed .step-circle {
+    background-color: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.progress-step.completed .step-text {
+    color: #28a745;
+}
+
+/* Form section animations */
+.form-section {
+    display: none;
+    animation: fadeIn 0.5s;
+}
+
+.form-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Navigation buttons */
+.form-navigation {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+/* Real-time validation feedback */
+.form-control.is-valid-feedback {
+    border-color: #28a745;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2328a745' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.form-control.is-invalid-feedback {
+    border-color: #dc3545;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='%23dc3545' viewBox='-2 -2 7 7'%3e%3cpath stroke='%23dc3545' d='M0 0l3 3m0-3L0 3'/%3e%3ccircle r='.5'/%3e%3ccircle cx='3' r='.5'/%3e%3ccircle cy='3' r='.5'/%3e%3ccircle cx='3' cy='3' r='.5'/%3e%3c/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+/* Loading indicator */
+.form-loading {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.form-loading.active {
+    display: flex;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Form field styles */
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.text-danger {
+    color: #dc3545;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-progress {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .form-progress::before {
+        display: none;
+    }
+    
+    .progress-step {
+        flex-direction: row;
+        margin-bottom: 10px;
+        width: 100%;
+    }
+    
+    .step-circle {
+        margin-right: 10px;
+        margin-bottom: 0;
+    }
+    
+    .form-navigation {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .form-navigation button {
+        width: 100%;
+    }
+}
+
+/* Form select element specific styles */
+select.form-control, select.form-select {
+    appearance: auto !important; /* Override any custom appearance */
+    -webkit-appearance: auto !important;
+    -moz-appearance: auto !important;
+    background-image: none !important; /* Remove any custom background images */
+    padding-right: 2rem !important; /* Ensure enough space for the dropdown arrow */
+    height: auto !important; /* Allow the select to size naturally */
+    min-height: 38px; /* Minimum height for consistency */
+    display: block !important;
+    width: 100% !important;
+    color: #212529 !important;
+}
+
+/* Style for select elements with a selected value */
+select.has-value {
+    font-weight: 500;
+    border-color: #80bdff;
+    background-color: #f8f9fa;
+}
+
+/* Ensure dropdown options are visible */
+select option {
+    background-color: white;
+    color: #212529;
+    padding: 8px 12px;
+}
+
+/* Critical fix for select dropdown text visibility */
+select.form-control option, select.form-select option {
+    color: black !important;
+    background-color: white !important;
+    font-weight: normal;
+}
+
+select.form-control, select.form-select {
+    color: black !important;
+    background-color: white !important;
+    font-weight: normal !important;
+    border: 1px solid #ced4da !important;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+    height: calc(1.5em + 0.75rem + 2px) !important;
+    width: 100% !important;
+}
+
+/* Fix for select dropdown display issues in various browsers */
+select.form-control, select.form-select {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    background-color: white !important;
+    border: 1px solid #ced4da !important;
+}
+
+/* Fix for Firefox specific issues */
+@-moz-document url-prefix() {
+    select.form-control, select.form-select {
+        text-indent: 0;
+        text-overflow: ellipsis;
+        padding-right: 25px !important;
+    }
+}
+
+/* Fix for Safari specific issues */
+@media screen and (-webkit-min-device-pixel-ratio:0) {
+    select.form-control, select.form-select {
+        text-indent: 3px;
+    }
+}
+
+/* Fix for IE */
+select::-ms-expand {
+    display: block;
+}
+
+/* Fix for Safari */
+@media not all and (min-resolution:.001dpcm) {
+    @supports (-webkit-appearance:none) {
+        select.form-control, select.form-select {
+            -webkit-appearance: menulist !important;
+        }
+    }
+}
+
+/* Custom select wrapper styles - with important flags to override any conflicting styles */
+.custom-select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select-wrapper select {
+    width: 100% !important;
+    height: calc(1.5em + 0.75rem + 2px) !important;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+    color: transparent !important; /* Hide the text in the actual select */
+    background-color: white !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 0.25rem !important;
+    appearance: auto !important;
+    -webkit-appearance: auto !important;
+    -moz-appearance: auto !important;
+    z-index: 2 !important;
+}
+
+.selected-option-display {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+    color: #212529 !important;
+    background-color: transparent !important;
+    pointer-events: none !important;
+    display: flex !important;
+    align-items: center !important;
+    z-index: 1 !important;
+}
+
+/* Style for when the select has focus */
+.custom-select-wrapper select:focus {
+    border-color: #80bdff !important;
+    outline: 0 !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
+}
+
+/* Style for invalid state */
+.custom-select-wrapper select.is-invalid {
+    border-color: #dc3545 !important;
+}
+
+.custom-select-wrapper select.is-invalid ~ .selected-option-display {
+    color: #dc3545 !important;
+}

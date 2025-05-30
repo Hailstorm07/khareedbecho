@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120" viewBox="0 0 180 120">
+  <!-- Background -->
+  <rect width="180" height="120" rx="10" fill="#f0f4ff"/>
+  
+  <!-- Car -->
+  <path d="M40 70 L50 55 L130 55 L140 70 L140 85 L40 85 Z" fill="#4A6FFF" stroke="#333" stroke-width="1.5"/>
+  <rect x="45" y="65" width="20" height="10" fill="#3050DD"/>
+  <rect x="115" y="65" width="20" height="10" fill="#3050DD"/>
+  
+  <!-- Car Windows -->
+  <path d="M55 55 L60 45 L120 45 L125 55" fill="#b0e0ff" stroke="#333" stroke-width="1.5"/>
+  <line x1="90" y1="45" x2="90" y2="55" stroke="#333" stroke-width="1.5"/>
+  
+  <!-- Wheels -->
+  <circle cx="55" cy="85" r="10" fill="#333" stroke="#000" stroke-width="1.5"/>
+  <circle cx="55" cy="85" r="5" fill="#666"/>
+  <circle cx="125" cy="85" r="10" fill="#333" stroke="#000" stroke-width="1.5"/>
+  <circle cx="125" cy="85" r="5" fill="#666"/>
+  
+  <!-- Bicycle -->
+  <circle cx="35" cy="40" r="10" fill="none" stroke="#9543FF" stroke-width="2"/>
+  <circle cx="65" cy="40" r="10" fill="none" stroke="#9543FF" stroke-width="2"/>
+  <line x1="35" y1="40" x2="45" y2="25" stroke="#9543FF" stroke-width="2"/>
+  <line x1="45" y1="25" x2="55" y2="30" stroke="#9543FF" stroke-width="2"/>
+  <line x1="55" y1="30" x2="65" y2="40" stroke="#9543FF" stroke-width="2"/>
+  <line x1="35" y1="40" x2="55" y2="30" stroke="#9543FF" stroke-width="2"/>
+
+  <!-- Motorcycle -->
+  <circle cx="115" cy="40" r="8" fill="none" stroke="#FF7043" stroke-width="2"/>
+  <circle cx="140" cy="40" r="8" fill="none" stroke="#FF7043" stroke-width="2"/>
+  <path d="M115 40 L125 30 L135 30 L140 40" fill="none" stroke="#FF7043" stroke-width="2"/>
+  <path d="M130 30 L127 25 L132 25" fill="#FF7043" stroke="#333" stroke-width="1"/>
+</svg> 
