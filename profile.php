@@ -621,21 +621,22 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
     </script>
 
     <script>
-    // Fallback tab activation if Bootstrap JS CDN fails to load.
+    // Manual tab activation — Bootstrap pill JS was leaving panes blank
+    // (button selected, pane never shown), so always drive it ourselves.
     document.addEventListener('DOMContentLoaded', function() {
+        function activate(btn) {
+            document.querySelectorAll('#v-pills-tab .nav-link').forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+            document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('show','active'); });
+            btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+            var pane = document.querySelector(btn.getAttribute('data-bs-target'));
+            if (pane) pane.classList.add('show','active');
+        }
         document.querySelectorAll('#v-pills-tab [data-bs-target]').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                if (window.bootstrap && window.bootstrap.Tab) return;
-                document.querySelectorAll('#v-pills-tab .nav-link').forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
-                document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('show','active'); });
-                btn.classList.add('active'); btn.setAttribute('aria-selected','true');
-                var pane = document.querySelector(btn.getAttribute('data-bs-target'));
-                if (pane) pane.classList.add('show','active');
-            });
+            btn.addEventListener('click', function() { activate(btn); });
         });
         if (window.location.hash === '#my-ads') {
             var adsBtn = document.getElementById('v-pills-ads-tab');
-            if (adsBtn) adsBtn.click();
+            if (adsBtn) activate(adsBtn);
         }
     });
     </script>
