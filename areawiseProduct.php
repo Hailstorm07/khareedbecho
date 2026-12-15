@@ -89,7 +89,7 @@ if ($subareaId > 0) {
         $stmt->close();
 
         // No expiredate filter: seed ads date from 2015.
-        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1 AND subareaid = ?");
+        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1 AND COALESCE(status, 'active') = 'active' AND subareaid = ?");
         $countStmt->bind_param('i', $subareaId);
         $countStmt->execute();
         $countResult = $countStmt->get_result();
@@ -107,7 +107,7 @@ if ($subareaId > 0) {
         $stmt = $con->prepare(
             "SELECT p.*, c.categoryname FROM product p
              LEFT JOIN category c ON c.id = p.categoryid
-             WHERE p.approve = 1 AND p.subareaid = ?
+             WHERE p.approve = 1 AND COALESCE(p.status, 'active') = 'active' AND p.subareaid = ?
              ORDER BY p.adddate DESC, p.id DESC LIMIT ? OFFSET ?"
         );
         $stmt->bind_param('iii', $subareaId, $limit, $offset);

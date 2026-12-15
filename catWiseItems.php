@@ -92,10 +92,10 @@ try {
 
     // NOTE: seed ads date from 2015, so deliberately no expiredate filter.
     if ($categoryId > 0) {
-        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1 AND categoryid = ?");
+        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1 AND COALESCE(status, 'active') = 'active' AND categoryid = ?");
         $countStmt->bind_param('i', $categoryId);
     } else {
-        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1");
+        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1 AND COALESCE(status, 'active') = 'active'");
     }
     $countStmt->execute();
     $countResult = $countStmt->get_result();
@@ -112,7 +112,7 @@ try {
 
     $sql = "SELECT p.*, c.categoryname FROM product p
             LEFT JOIN category c ON c.id = p.categoryid
-            WHERE p.approve = 1";
+            WHERE p.approve = 1 AND COALESCE(p.status, 'active') = 'active'";
     if ($categoryId > 0) {
         $sql .= " AND p.categoryid = ?";
     }

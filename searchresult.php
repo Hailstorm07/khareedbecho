@@ -86,7 +86,7 @@ if ($searched) {
             "SELECT p.*, c.categoryname FROM product p
              LEFT JOIN category c ON c.id = p.categoryid
              LEFT JOIN subcategory s ON s.id = p.subcategoryid
-             WHERE p.approve = 1
+             WHERE p.approve = 1 AND COALESCE(p.status, 'active') = 'active'
                AND (p.title LIKE ? ESCAPE '\\\\'
                     OR p.description LIKE ? ESCAPE '\\\\'
                     OR c.categoryname LIKE ? ESCAPE '\\\\'

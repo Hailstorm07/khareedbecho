@@ -67,7 +67,7 @@ try {
     $stmt = $con->prepare(
         "SELECT p.*, c.categoryname FROM product p
          LEFT JOIN category c ON c.id = p.categoryid
-         WHERE p.approve = 1
+         WHERE p.approve = 1 AND COALESCE(p.status, 'active') = 'active'
          ORDER BY p.adddate DESC, p.id DESC
          LIMIT 8"
     );
