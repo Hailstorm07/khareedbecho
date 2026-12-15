@@ -198,7 +198,8 @@ if ($profileCsrfOk && isset($_POST['update_profile'])) {
 // name: csrf_token_field() would regenerate (and invalidate) on each call,
 // so the same value is embedded in every profile / mark-as-sold form.
 $activeTab = $_GET['tab'] ?? 'profile-info';
-if (!in_array($activeTab, ['profile-info','security','my-ads'], true)) { $activeTab = 'profile-info'; }
+if ($activeTab === 'my-ads') { $activeTab = 'my-listings'; }
+if (!in_array($activeTab, ['profile-info','security','my-listings'], true)) { $activeTab = 'profile-info'; }
 $profileCsrfToken = generate_csrf_token('profile_form');
 $markSoldCsrfToken = generate_csrf_token('mark_sold');
 
@@ -329,8 +330,8 @@ try {
                         <a class="nav-link<?php echo $activeTab === 'security' ? ' active' : ''; ?>" id="v-pills-security-tab" href="profile.php?tab=security" data-tab-target="#security" role="tab" aria-controls="security" aria-selected="<?php echo $activeTab === 'security' ? 'true' : 'false'; ?>">
                             <i class="fas fa-lock me-2"></i> Security
                         </a>
-                        <a class="nav-link<?php echo $activeTab === 'my-ads' ? ' active' : ''; ?>" id="v-pills-ads-tab" href="profile.php?tab=my-ads" data-tab-target="#my-ads" role="tab" aria-controls="my-ads" aria-selected="<?php echo $activeTab === 'my-ads' ? 'true' : 'false'; ?>">
-                            <i class="fas fa-ad me-2"></i> My Advertisements
+                        <a class="nav-link<?php echo $activeTab === 'my-listings' ? ' active' : ''; ?>" id="v-pills-listings-tab" href="profile.php?tab=my-listings" data-tab-target="#my-listings" role="tab" aria-controls="my-listings" aria-selected="<?php echo $activeTab === 'my-listings' ? 'true' : 'false'; ?>">
+                            <i class="fas fa-list me-2"></i> My Advertisements
                         </a>
                     </div>
                 </div>
@@ -493,10 +494,10 @@ try {
                     </div>
                     
                     <!-- My Advertisements Tab -->
-                    <div class="tab-pane<?php echo $activeTab === 'my-ads' ? ' show active' : ''; ?>" id="my-ads" role="tabpanel" aria-labelledby="v-pills-ads-tab">
+                    <div class="tab-pane<?php echo $activeTab === 'my-listings' ? ' show active' : ''; ?>" id="my-listings" role="tabpanel" aria-labelledby="v-pills-listings-tab">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0"><i class="fas fa-ad me-2"></i> My Advertisements</h5>
+                                <h5 class="mb-0"><i class="fas fa-list me-2"></i> My Advertisements</h5>
                                 <a href="adspost.php" class="btn btn-sm btn-primary">
                                     <i class="fas fa-plus-circle me-1"></i> Post New Ad
                                 </a>
