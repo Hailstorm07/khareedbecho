@@ -197,6 +197,8 @@ if ($profileCsrfOk && isset($_POST['update_profile'])) {
 // Fresh tokens for the forms rendered below. One shared token per form
 // name: csrf_token_field() would regenerate (and invalidate) on each call,
 // so the same value is embedded in every profile / mark-as-sold form.
+$activeTab = $_GET['tab'] ?? 'profile-info';
+if (!in_array($activeTab, ['profile-info','security','my-ads'], true)) { $activeTab = 'profile-info'; }
 $profileCsrfToken = generate_csrf_token('profile_form');
 $markSoldCsrfToken = generate_csrf_token('mark_sold');
 ?>
@@ -305,15 +307,15 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                     
                     <!-- Nav pills -->
                     <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                        <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#profile-info" type="button" role="tab" aria-controls="profile-info" aria-selected="true">
+                        <a class="nav-link<?php echo $activeTab === 'profile-info' ? ' active' : ''; ?>" id="v-pills-profile-tab" href="profile.php?tab=profile-info" data-tab-target="#profile-info" role="tab" aria-controls="profile-info" aria-selected="<?php echo $activeTab === 'profile-info' ? 'true' : 'false'; ?>">
                             <i class="fas fa-user me-2"></i> Profile Information
-                        </button>
-                        <button class="nav-link" id="v-pills-security-tab" data-bs-toggle="pill" data-bs-target="#security" type="button" role="tab" aria-controls="security" aria-selected="false">
+                        </a>
+                        <a class="nav-link<?php echo $activeTab === 'security' ? ' active' : ''; ?>" id="v-pills-security-tab" href="profile.php?tab=security" data-tab-target="#security" role="tab" aria-controls="security" aria-selected="<?php echo $activeTab === 'security' ? 'true' : 'false'; ?>">
                             <i class="fas fa-lock me-2"></i> Security
-                        </button>
-                        <button class="nav-link" id="v-pills-ads-tab" data-bs-toggle="pill" data-bs-target="#my-ads" type="button" role="tab" aria-controls="my-ads" aria-selected="false">
+                        </a>
+                        <a class="nav-link<?php echo $activeTab === 'my-ads' ? ' active' : ''; ?>" id="v-pills-ads-tab" href="profile.php?tab=my-ads" data-tab-target="#my-ads" role="tab" aria-controls="my-ads" aria-selected="<?php echo $activeTab === 'my-ads' ? 'true' : 'false'; ?>">
                             <i class="fas fa-ad me-2"></i> My Advertisements
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -357,7 +359,7 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                 
                 <div class="tab-content" id="v-pills-tabContent">
                     <!-- Profile Information Tab -->
-                    <div class="tab-pane fade show active" id="profile-info" role="tabpanel" aria-labelledby="v-pills-profile-tab">
+                    <div class="tab-pane fade<?php echo $activeTab === 'profile-info' ? ' show active' : ''; ?>" id="profile-info" role="tabpanel" aria-labelledby="v-pills-profile-tab">
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="mb-0"><i class="fas fa-user me-2"></i> Profile Information</h5>
@@ -417,7 +419,7 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                     </div>
                     
                     <!-- Security Tab -->
-                    <div class="tab-pane fade" id="security" role="tabpanel" aria-labelledby="v-pills-security-tab">
+                    <div class="tab-pane fade<?php echo $activeTab === 'security' ? ' show active' : ''; ?>" id="security" role="tabpanel" aria-labelledby="v-pills-security-tab">
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="mb-0"><i class="fas fa-lock me-2"></i> Change Password</h5>
@@ -475,7 +477,7 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                     </div>
                     
                     <!-- My Advertisements Tab -->
-                    <div class="tab-pane fade" id="my-ads" role="tabpanel" aria-labelledby="v-pills-ads-tab">
+                    <div class="tab-pane fade<?php echo $activeTab === 'my-ads' ? ' show active' : ''; ?>" id="my-ads" role="tabpanel" aria-labelledby="v-pills-ads-tab">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0"><i class="fas fa-ad me-2"></i> My Advertisements</h5>
@@ -628,16 +630,14 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
             document.querySelectorAll('#v-pills-tab .nav-link').forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
             document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('show','active'); });
             btn.classList.add('active'); btn.setAttribute('aria-selected','true');
-            var pane = document.querySelector(btn.getAttribute('data-bs-target'));
+            var pane = document.querySelector(btn.getAttribute('data-tab-target'));
             if (pane) pane.classList.add('show','active');
         }
-        document.querySelectorAll('#v-pills-tab [data-bs-target]').forEach(function(btn) {
-            btn.addEventListener('click', function() { activate(btn); });
+        document.querySelectorAll('#v-pills-tab [data-tab-target]').forEach(function(btn) {
+            btn.addEventListener('click', function(e) { e.preventDefault(); activate(btn); history.replaceState(null,'',btn.getAttribute('href')); });
         });
-        if (window.location.hash === '#my-ads') {
-            var adsBtn = document.getElementById('v-pills-ads-tab');
-            if (adsBtn) activate(adsBtn);
-        }
+        var hashBtn = document.querySelector('#v-pills-tab [data-tab-target="' + window.location.hash + '"]');
+        if (hashBtn) activate(hashBtn);
     });
     </script>
 </body>
