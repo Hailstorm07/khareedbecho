@@ -124,7 +124,7 @@ if ($profileCsrfOk && isset($_POST['update_profile'])) {
         $stmt->bind_param("si", $email, $userId);
         $stmt->execute();
         $result = $stmt->get_result();
-        if ($result->num_rows > 0) {
+        if (count($myAds) > 0) {
             $formErrors['email'] = "Email already exists";
         }
     }
@@ -201,6 +201,22 @@ $activeTab = $_GET['tab'] ?? 'profile-info';
 if (!in_array($activeTab, ['profile-info','security','my-ads'], true)) { $activeTab = 'profile-info'; }
 $profileCsrfToken = generate_csrf_token('profile_form');
 $markSoldCsrfToken = generate_csrf_token('mark_sold');
+
+// Prefetch this user's ads before rendering, so a query problem
+// shows an honest message instead of a blank pane.
+$myAds = [];
+$myAdsError = '';
+try {
+    $adsStmt = $con->prepare("SELECT * FROM product WHERE user_id = ? ORDER BY adddate DESC");
+    $adsStmt->bind_param("i", $userId);
+    $adsStmt->execute();
+    $adsResult = $adsStmt->get_result();
+    while ($adRow = $adsResult->fetch_assoc()) { $myAds[] = $adRow; }
+    $adsStmt->close();
+} catch (Throwable $e) {
+    $myAdsError = $e->getMessage();
+    error_log('My Advertisements query failed: ' . $myAdsError);
+}
 ?>
 
 <!DOCTYPE html>
@@ -359,7 +375,7 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                 
                 <div class="tab-content" id="v-pills-tabContent">
                     <!-- Profile Information Tab -->
-                    <div class="tab-pane fade<?php echo $activeTab === 'profile-info' ? ' show active' : ''; ?>" id="profile-info" role="tabpanel" aria-labelledby="v-pills-profile-tab">
+                    <div class="tab-pane<?php echo $activeTab === 'profile-info' ? ' show active' : ''; ?>" id="profile-info" role="tabpanel" aria-labelledby="v-pills-profile-tab">
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="mb-0"><i class="fas fa-user me-2"></i> Profile Information</h5>
@@ -419,7 +435,7 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                     </div>
                     
                     <!-- Security Tab -->
-                    <div class="tab-pane fade<?php echo $activeTab === 'security' ? ' show active' : ''; ?>" id="security" role="tabpanel" aria-labelledby="v-pills-security-tab">
+                    <div class="tab-pane<?php echo $activeTab === 'security' ? ' show active' : ''; ?>" id="security" role="tabpanel" aria-labelledby="v-pills-security-tab">
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="mb-0"><i class="fas fa-lock me-2"></i> Change Password</h5>
@@ -477,7 +493,7 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                     </div>
                     
                     <!-- My Advertisements Tab -->
-                    <div class="tab-pane fade<?php echo $activeTab === 'my-ads' ? ' show active' : ''; ?>" id="my-ads" role="tabpanel" aria-labelledby="v-pills-ads-tab">
+                    <div class="tab-pane<?php echo $activeTab === 'my-ads' ? ' show active' : ''; ?>" id="my-ads" role="tabpanel" aria-labelledby="v-pills-ads-tab">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0"><i class="fas fa-ad me-2"></i> My Advertisements</h5>
@@ -486,14 +502,11 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                                 </a>
                             </div>
                             <div class="card-body">
+                                <?php if ($myAdsError !== ''): ?>
+                                    <div class="alert alert-warning">We could not load your advertisements right now. Please try again later.</div>
+                                <?php endif; ?>
                                 <?php
-                                // Get user's ads
-                                $stmt = $con->prepare("SELECT * FROM product WHERE user_id = ? ORDER BY adddate DESC");
-                                $stmt->bind_param("i", $userId);
-                                $stmt->execute();
-                                $result = $stmt->get_result();
-                                
-                                if ($result->num_rows > 0) {
+                                if (count($myAds) > 0) {
                                     echo '<div class="table-responsive">';
                                     echo '<table class="table table-hover">';
                                     echo '<thead>';
@@ -508,7 +521,7 @@ $markSoldCsrfToken = generate_csrf_token('mark_sold');
                                     echo '</thead>';
                                     echo '<tbody>';
                                     
-                                    while ($ad = $result->fetch_assoc()) {
+                                    foreach ($myAds as $ad) {
                                         echo '<tr>';
                                         $adImage = kb_resolve_image_url($ad['image'] ?? '', 'images/placeholder.svg', 'images/');
                                         echo '<td><img src="' . htmlspecialchars($adImage, ENT_QUOTES, 'UTF-8') . '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;" onerror="this.onerror=null;this.src=\'images/placeholder.svg\';"></td>';
