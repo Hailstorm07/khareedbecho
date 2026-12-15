@@ -1,4 +1,5 @@
 <?php
+require_once "../function/admin_auth.php"; // Security check
 // Include necessary files
 include 'admin-header.php';
 include 'admin-sidebar.php';
@@ -247,11 +248,12 @@ $(document).ready(function() {
     $.ajax({
         url: 'api/getCategory.php',
         type: 'GET',
+        data: { limit: 500 },
         dataType: 'json',
         success: function(data) {
             var options = '<option value="">Select Category</option>';
-            $.each(data, function(index, category) {
-                options += '<option value="' + category.id + '">' + category.name + '</option>';
+            $.each(data.data || [], function(index, category) {
+                options += '<option value="' + category.id + '">' + kbEsc(category.categoryname) + '</option>';
             });
             $('#product_category').html(options);
         },
@@ -272,7 +274,7 @@ $(document).ready(function() {
                 success: function(data) {
                     var options = '<option value="">Select Subcategory</option>';
                     $.each(data, function(index, subcategory) {
-                        options += '<option value="' + subcategory.id + '">' + subcategory.name + '</option>';
+                        options += '<option value="' + subcategory.id + '">' + kbEsc(subcategory.name) + '</option>';
                     });
                     $('#product_subcategory').html(options);
                 },
@@ -289,11 +291,12 @@ $(document).ready(function() {
     $.ajax({
         url: 'api/getArea.php',
         type: 'GET',
+        data: { limit: 500 },
         dataType: 'json',
         success: function(data) {
             var options = '<option value="">Select Area</option>';
-            $.each(data, function(index, area) {
-                options += '<option value="' + area.id + '">' + area.name + '</option>';
+            $.each(data.data || [], function(index, area) {
+                options += '<option value="' + area.id + '">' + kbEsc(area.areaname) + '</option>';
             });
             $('#product_area').html(options);
         },
@@ -307,14 +310,14 @@ $(document).ready(function() {
         var areaId = $(this).val();
         if (areaId) {
             $.ajax({
-                url: 'api/subareaSelect.php',
+                url: 'api/getSubarea.php',
                 type: 'GET',
                 data: { area_id: areaId },
                 dataType: 'json',
                 success: function(data) {
                     var options = '<option value="">Select Subarea</option>';
                     $.each(data, function(index, subarea) {
-                        options += '<option value="' + subarea.id + '">' + subarea.name + '</option>';
+                        options += '<option value="' + subarea.id + '">' + kbEsc(subarea.name) + '</option>';
                     });
                     $('#product_subarea').html(options);
                 },
@@ -331,11 +334,12 @@ $(document).ready(function() {
     $.ajax({
         url: 'api/getUser.php',
         type: 'GET',
+        data: { limit: 500 },
         dataType: 'json',
         success: function(data) {
             var options = '<option value="">Select Seller</option>';
-            $.each(data, function(index, user) {
-                options += '<option value="' + user.id + '">' + user.name + ' (' + user.email + ')</option>';
+            $.each(data.data || [], function(index, user) {
+                options += '<option value="' + user.id + '">' + kbEsc(user.name) + ' (' + kbEsc(user.email) + ')</option>';
             });
             $('#seller_id').html(options);
         },

@@ -13,7 +13,7 @@
   
   .bx-wrapper .bx-pager a:hover,
   .bx-wrapper .bx-pager a.active {
-    border: solid #5280DD 1px;
+    border: solid var(--primary, #5000c9) 1px;
   }
   
   .bx-wrapper {

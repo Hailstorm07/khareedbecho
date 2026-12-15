@@ -14,11 +14,11 @@ $sql = "CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(200) NOT NULL,
     phone VARCHAR(15) NOT NULL,
     usertype VARCHAR(15) NOT NULL,
-    profile_picture VARCHAR(255) DEFAULT 'images/default-avatar.svg',
+    profile_picture VARCHAR(255) DEFAULT 'images/default-avatar.png',
     registrationdate DATETIME NOT NULL,
     lastlogindate DATETIME,
     blocked VARCHAR(1) NOT NULL DEFAULT 'N',
-    is_verified VARCHAR(1) NOT NULL DEFAULT 'N',
+    is_verified TINYINT(1) NOT NULL DEFAULT 0,
     verification_token VARCHAR(64) DEFAULT NULL,
     token_expires DATETIME DEFAULT NULL
 )";
@@ -39,21 +39,4 @@ $adminSql = "CREATE TABLE IF NOT EXISTS admin (
 
 // Execute the query to create admin table
 $db->query($adminSql);
-
-// Check if admin table is empty and add a default admin if needed
-$checkAdminSql = "SELECT COUNT(*) as count FROM admin";
-$result = $db->query($checkAdminSql);
-// Make sure result is valid before fetching
-if ($result && $result instanceof mysqli_result) {
-    $row = $result->fetch_assoc();
-    
-    if ($row && isset($row['count']) && $row['count'] == 0) {
-    // Create a default admin user with hashed password
-    $hashedPassword = password_hash('admin123', PASSWORD_DEFAULT);
-    $insertAdminSql = "INSERT INTO admin (firstname, lastname, username, email, password, `group`) 
-                 VALUES ('Admin', 'User', 'admin', 'admin@example.com', '$hashedPassword', '1')";
-    $db->query($insertAdminSql);
-  }
-}
-
 ?>

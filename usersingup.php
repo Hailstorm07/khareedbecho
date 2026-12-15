@@ -29,25 +29,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         // Get form data and sanitize
         $formData = [
-            'name' => trim($_POST['name'] ?? ''),
-            'username' => trim($_POST['username'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
-            'phone' => trim($_POST['phone'] ?? ''),
-            'password' => $_POST['password'] ?? '',
-            'confirm_password' => $_POST['confirm_password'] ?? ''
+            'name' => is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '',
+            'username' => is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '',
+            'email' => is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '',
+            'phone' => is_string($_POST['phone'] ?? null) ? trim($_POST['phone']) : '',
+            'password' => is_string($_POST['password'] ?? null) ? $_POST['password'] : '',
+            'confirm_password' => is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : ''
         ];
         
-        // Handle profile picture upload
-        $profilePicturePath = DEFAULT_PROFILE_PICTURE;
-        if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] === UPLOAD_ERR_OK) {
-            $uploadResult = handleProfilePictureUpload($_FILES['profile_picture']);
-            if ($uploadResult['success']) {
-                $profilePicturePath = $uploadResult['path'];
-            } else {
-                $errors['profile_picture'] = $uploadResult['error'];
-            }
-        }
-        
+
         // Validate form data
         $validation_rules = [
             'name' => 'required|min:3|max:40',
@@ -58,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'confirm_password' => 'required|matches:password'
         ];
         
-        $errors = validate_input($formData, $validation_rules);
+        $errors = array_merge($errors, validate_input($formData, $validation_rules));
         
         // If validation passes, check if username or email already exists
         if (empty($errors)) {
@@ -82,6 +72,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors['email'] = "Email is already registered. Please use another or login.";
             }
             
+            // Profile picture upload only once the form itself is valid.
+            // Default avatar is the PNG that exists in images/ (the config
+            // constant still names a default-avatar.svg that does not exist).
+            $profilePicturePath = 'images/default-avatar.png';
+            if (empty($errors) && isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] !== UPLOAD_ERR_NO_FILE) {
+                $uploadResult = handleProfilePictureUpload($_FILES['profile_picture']);
+                if ($uploadResult['success']) {
+                    $profilePicturePath = $uploadResult['path'];
+                } else {
+                    $errors['profile_picture'] = $uploadResult['error'];
+                }
+            }
+
             // If all checks pass, register the user
             if (empty($errors)) {
                 // Hash the password
@@ -97,8 +100,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Use uploaded profile picture or default
                 $finalProfilePic = $profilePicturePath;
                 
-                // Add email verification field
-                $isVerified = DEFAULT_VERIFIED_STATUS;
+                // Accounts are auto-verified: no verification email is sent
+                // (mail is unreliable on this hosting) and login does not
+                // gate on is_verified.
+                $isVerified = 1;
                 
                 // Insert user into database
                 $stmt = $con->prepare("INSERT INTO users (name, username, email, password, phone, usertype, profile_picture, registrationdate, blocked, is_verified) 
@@ -113,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     $errors['db'] = "An error occurred. Please try again later.";
                 } else {
-                    $stmt->bind_param("ssssssssss", 
+                    $stmt->bind_param("sssssssssi", 
                         $formData['name'], 
                         $formData['username'], 
                         $formData['email'], 
@@ -138,35 +143,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'ip' => $_SERVER['REMOTE_ADDR']
                         ]);
                         
-                        // Send verification email
-                        require_once 'function/email_verification.php';
-                        $verification_token = generateVerificationToken($userId);
-                        
-                        if ($verification_token) {
-                            $email_sent = sendVerificationEmail(
-                                $formData['email'], 
-                                $formData['name'], 
-                                $verification_token
-                            );
-                            
-                            if ($email_sent) {
-                                // Set verification sent session variable
-                                $_SESSION['verification_email_sent'] = true;
-                                $_SESSION['registered_email'] = $formData['email'];
-                                
-                                // Redirect to verification notice page
-                                header("Location: verification_notice.php");
-                                exit();
-                            }
-                        }
-                        
-                        // If we're here, sending verification email failed but user was created
-                        $_SESSION['unverified_user_id'] = $userId;
-                        $_SESSION['unverified_email'] = $formData['email'];
-                        $_SESSION['unverified_name'] = $formData['name'];
-                        
-                        // Redirect to resend verification page
-                        header("Location: resend_verification.php");
+                        // Clear success message on the login page; the
+                        // account is usable immediately (auto-verified).
+                        $_SESSION['registration_success'] = true;
+                        $_SESSION['registered_username'] = $formData['username'];
+                        header("Location: login.php?registration=success");
                         exit();
                     } else {
                         // Log registration failure
@@ -177,7 +158,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'ip' => $_SERVER['REMOTE_ADDR']
                         ]);
                         
-                        $errors['db'] = "Registration failed. Please try again.";
+                        if ($profilePicturePath !== 'images/default-avatar.png') {
+                        deleteProfilePicture($profilePicturePath);
+                    }
+                    $errors['db'] = "Registration failed. Please try again.";
                     }
                     
                     $stmt->close();
@@ -199,7 +183,7 @@ if (isset($formData['confirm_password'])) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Register - Khareed Becho</title>
+    <title>Register - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <style>
         .register-container {
@@ -230,21 +214,21 @@ if (isset($formData['confirm_password'])) {
         }
         
         .register-form .form-control:focus {
-            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
-            border-color: #3498db;
+            box-shadow: 0 0 0 0.25rem rgba(80, 0, 201, 0.25);
+            border-color: #5000c9;
         }
         
         .register-form .btn-primary {
             height: 46px;
             border-radius: 6px;
             font-size: 16px;
-            background-color: #3498db;
-            border-color: #3498db;
+            background-color: #5000c9;
+            border-color: #5000c9;
         }
         
         .register-form .btn-primary:hover {
-            background-color: #2980b9;
-            border-color: #2980b9;
+            background-color: #3d009e;
+            border-color: #3d009e;
         }
         
         .register-footer {
@@ -357,7 +341,7 @@ if (isset($formData['confirm_password'])) {
         <div class="container">
             <div class="register-container">
                 <div class="register-logo">
-                    <img src="images/logo.svg" alt="Khareed Becho Logo">
+                    <img src="images/logo.svg" alt="KhareedBecho Logo">
                     <h2>Create an Account</h2>
                     <p class="text-muted">Join our community and start buying and selling!</p>
                 </div>
@@ -377,7 +361,7 @@ if (isset($formData['confirm_password'])) {
                         <label class="form-label">Profile Picture</label>
                         <div class="profile-upload-container">
                             <div class="profile-preview">
-                                <img id="profilePreview" src="images/default-avatar.svg" alt="Profile Preview" class="profile-preview-img">
+                                <img id="profilePreview" src="images/default-avatar.png" alt="Profile Preview" class="profile-preview-img">
                                 <div class="profile-upload-overlay">
                                     <i class="fas fa-camera"></i>
                                     <span>Upload Photo</span>
@@ -549,13 +533,13 @@ if (isset($formData['confirm_password'])) {
                 </div>
                 <div class="modal-body">
                     <h5>1. Acceptance of Terms</h5>
-                    <p>By registering for an account on Khareed Becho, you agree to these Terms and Conditions.</p>
+                    <p>By registering for an account on KhareedBecho, you agree to these Terms and Conditions.</p>
                     
                     <h5>2. User Conduct</h5>
                     <p>Users are responsible for all content posted and activities that occur under their account.</p>
                     
                     <h5>3. Prohibited Items</h5>
-                    <p>The following items are prohibited from being posted or sold on Khareed Becho:</p>
+                    <p>The following items are prohibited from being posted or sold on KhareedBecho:</p>
                     <ul>
                         <li>Illegal items</li>
                         <li>Counterfeit goods</li>
@@ -711,7 +695,7 @@ if (isset($formData['confirm_password'])) {
         
         removeBtn.addEventListener('click', () => {
             profilePicture.value = '';
-            profilePreview.src = 'images/default-avatar.svg';
+            profilePreview.src = 'images/default-avatar.png';
             removeBtn.style.display = 'none';
             uploadBtn.innerHTML = '<i class="fas fa-upload me-1"></i> Choose Photo';
         });

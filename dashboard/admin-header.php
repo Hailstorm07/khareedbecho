@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -9,42 +10,39 @@
     <link rel="icon" href="assets/images/khareed-becho-logo-icon.svg">
     <link rel="apple-touch-icon" href="assets/images/khareed-becho-logo-icon.svg">
 
-    <link rel="stylesheet" type="text/css" href="css/bootstrap.min.css">
-    <link id="bs-css" href="css/bootstrap-cerulean.min.css" rel="stylesheet">
+    <!-- Bootstrap 5.3 + jQuery from CDN; local theme CSS that exists on disk.
+         (The old bower_components/* and css/bootstrap*.min.css files are gone.) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="css/charisma-app.css" rel="stylesheet">
     <link href="css/modern-admin.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href='bower_components/fullcalendar/dist/fullcalendar.css' rel='stylesheet'>
-    <link href='bower_components/fullcalendar/dist/fullcalendar.print.css' rel='stylesheet' media='print'>
-    <link href='bower_components/chosen/chosen.min.css' rel='stylesheet'>
-    <link href='bower_components/colorbox/example3/colorbox.css' rel='stylesheet'>
-    <link href='bower_components/responsive-tables/responsive-tables.css' rel='stylesheet'>
-    <link href='bower_components/bootstrap-tour/build/css/bootstrap-tour.min.css' rel='stylesheet'>
-    <link href='css/jquery.noty.css' rel='stylesheet'>
-    <link href='css/noty_theme_default.css' rel='stylesheet'>
-    <link href='css/elfinder.min.css' rel='stylesheet'>
-    <link href='css/elfinder.theme.css' rel='stylesheet'>
-    <link href='css/jquery.iphone.toggle.css' rel='stylesheet'>
-    <link href='css/uploadify.css' rel='stylesheet'>
-    <link href='css/animate.min.css' rel='stylesheet'>
-    <link href='css/adminstyle.css' rel='stylesheet'>
-    <link href="css/toastr.min.css" rel="stylesheet">
+    <link href="css/jquery.noty.css" rel="stylesheet">
+    <link href="css/noty_theme_default.css" rel="stylesheet">
+    <link href="css/elfinder.theme.css" rel="stylesheet">
+    <link href="css/jquery.iphone.toggle.css" rel="stylesheet">
+    <link href="css/adminstyle.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
 
-    <!-- jQuery -->
-    <script src="bower_components/jquery/jquery.min.js"></script>
-    <script type="text/javascript" src="js/jquery.js"></script>
-    <script type="text/javascript" src="js/bootstrap.min.js"></script>
-    <script type="text/javascript" src="js/jquery.twbsPagination.min.js"></script>
-    <script src="js/validator.min.js"></script>
-    <script type="text/javascript" src="js/toastr.min.js"></script>
-    <script src="js/item-ajax.js"></script>
-
-    <!-- HTML5 shim for IE6-8 support -->
-    <!--[if lt IE 9]>
-    <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script>
+        // Bootstrap 5 has no jQuery modal plugin; small helpers for page scripts.
+        window.kbShowModal = function (selector) {
+            var el = document.querySelector(selector);
+            if (el && window.bootstrap) { bootstrap.Modal.getOrCreateInstance(el).show(); }
+        };
+        window.kbHideModals = function () {
+            document.querySelectorAll('.modal.show').forEach(function (el) {
+                var m = window.bootstrap && bootstrap.Modal.getInstance(el);
+                if (m) { m.hide(); }
+            });
+        };
+        window.kbEsc = function (value) {
+            return $('<div>').text(value == null ? '' : String(value)).html();
+        };
+    </script>
 
     <!-- Custom Admin Header Styles -->
     <style>
@@ -530,7 +528,7 @@
                 <a href="manageUser.php" class="admin-stats">
                     <i class="fas fa-users"></i>
                     <div>
-                        <span id="active-users">138</span>
+                        <span id="active-users"></span>
                         <span class="label">Users</span>
                     </div>
                     <div class="stats-loading"></div>
@@ -538,66 +536,44 @@
                 <a href="product.php" class="admin-stats">
                     <i class="fas fa-box"></i>
                     <div>
-                        <span id="total-products">1,455</span>
+                        <span id="total-products"></span>
                         <span class="label">Products</span>
                     </div>
                     <div class="stats-loading"></div>
                 </a>
-                <a href="reports.php" class="admin-stats highlight">
+                <a href="user-reports.php" class="admin-stats highlight">
                     <i class="fas fa-chart-line"></i>
                     <div>
-                        <span id="daily-sales">28</span>
-                        <span class="label">New today</span>
+                        <span id="daily-sales"></span>
+                        <span class="label">Reports</span>
                     </div>
                     <div class="stats-loading"></div>
                 </a>
             </div>
             
             <div class="actions-container">
-                <!-- Search -->
-                <div class="admin-search">
-                    <input type="text" placeholder="Search users, products..." class="form-control" autofocus>
-                    <i class="fas fa-search"></i>
-                </div>
-                
                 <!-- Quick Actions -->
-                <button class="quick-action-btn" data-toggle="modal" data-target="#addProductModal">
+                <a class="quick-action-btn" href="add-product.php">
                     <i class="fas fa-plus"></i>
                     <span>Add product</span>
-                </button>
-                <button class="quick-action-btn" data-toggle="modal" data-target="#addUserModal">
+                </a>
+                <a class="quick-action-btn" href="add-user.php">
                     <i class="fas fa-user-plus"></i>
                     <span>Add user</span>
-                </button>
-                
-                <!-- Notifications -->
-                <div class="position-relative">
-                    <a href="#" class="nav-link" data-toggle="dropdown">
-                        <i class="fas fa-bell text-white"></i>
-                        <span class="notification-badge">3</span>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right">
-                        <a class="dropdown-item" href="#">New user registration</a>
-                        <a class="dropdown-item" href="#">New product added</a>
-                        <a class="dropdown-item" href="#">System update available</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="notifications.php">View all notifications</a>
-                    </div>
-                </div>
+                </a>
                 
                 <!-- User Profile -->
                 <div class="user-profile dropdown">
-                    <img src="img/avatar.jpg" alt="User Avatar" class="user-avatar">
+                    <img src="assets/images/khareed-becho-logo-icon.svg" alt="User Avatar" class="user-avatar">
                     <div class="user-info">
                         <span class="user-role">Logged in as</span>
-                        <span class="user-name">Admin User</span>
+                        <span class="user-name"><?php echo htmlspecialchars(trim(($_SESSION['admin_firstname'] ?? '') . ' ' . ($_SESSION['admin_lastname'] ?? '')) ?: ($_SESSION['username'] ?? 'Admin'), ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
                     <i class="fas fa-chevron-down ml-2 text-white-50"></i>
                     <div class="dropdown-menu dropdown-menu-right">
-                        <a class="dropdown-item" href="profile.php"><i class="fas fa-user mr-2"></i> My Profile</a>
-                        <a class="dropdown-item" href="settings.php"><i class="fas fa-cog mr-2"></i> Settings</a>
+                        <a class="dropdown-item" href="../index.php"><i class="fas fa-globe mr-2"></i> Visit Site</a>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="logout.php"><i class="fas fa-sign-out-alt mr-2"></i> Logout</a>
+                        <a class="dropdown-item" href="../logout.php"><i class="fas fa-sign-out-alt mr-2"></i> Logout</a>
                     </div>
                 </div>
             </div>
@@ -613,7 +589,7 @@
                     <a href="product.php"><i class="fas fa-box"></i> Products</a>
                     <a href="manageUser.php"><i class="fas fa-users"></i> Users</a>
                     <a href="manageCategory.php"><i class="fas fa-tags"></i> Categories</a>
-                    <a href="reports.php"><i class="fas fa-chart-bar"></i> Reports</a>
+                    <a href="user-reports.php"><i class="fas fa-chart-bar"></i> Reports</a>
                 </div>
                 <a href="../index.php" class="visit-site" target="_blank">
                     <i class="fas fa-external-link-alt"></i> Visit Site
@@ -645,15 +621,6 @@
                     localStorage.setItem('darkMode', 'enabled');
                     darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
                 }
-            });
-            
-            // Simulate loading state for stats
-            const statsElements = document.querySelectorAll('.admin-stats');
-            statsElements.forEach(stat => {
-                stat.classList.add('loading');
-                setTimeout(() => {
-                    stat.classList.remove('loading');
-                }, 1500);
             });
         });
     </script>

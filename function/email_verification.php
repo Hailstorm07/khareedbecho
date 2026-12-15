@@ -16,6 +16,15 @@ require_once 'security.php';
 require_once 'error_handler.php';
 
 /**
+ * Whether a stored is_verified value means "verified".
+ * New accounts are auto-verified with is_verified = 1; legacy rows may
+ * still hold 'Y'. Anything else (0, '0', 'N', null) is unverified.
+ */
+function isVerifiedValue($value) {
+    return $value === 1 || $value === '1' || $value === 'Y' || $value === true;
+}
+
+/**
  * Generate a verification token for a user
  * 
  * @param int $user_id The user ID
@@ -23,20 +32,6 @@ require_once 'error_handler.php';
  */
 function generateVerificationToken($user_id) {
     global $con;
-    
-    // Check if verification_token column exists
-    $checkColumn = $con->query("SHOW COLUMNS FROM users LIKE 'verification_token'");
-    if ($checkColumn->num_rows == 0) {
-        // Column doesn't exist, add it
-        $alterSql = "ALTER TABLE users ADD COLUMN verification_token VARCHAR(64) DEFAULT NULL, ADD COLUMN token_expires DATETIME DEFAULT NULL";
-        if (!$con->query($alterSql)) {
-            log_security_event('Failed to add verification columns to users table', [
-                'error' => $con->error,
-                'user_id' => $user_id
-            ]);
-            return false;
-        }
-    }
     
     // Generate a secure random token
     $token = bin2hex(random_bytes(32));
@@ -52,7 +47,10 @@ function generateVerificationToken($user_id) {
         return false;
     }
     
-    $stmt->bind_param("ssi", $token, $expires, $user_id);
+    // Store only a SHA-256 hash of the token (fits verification_token
+    // varchar(64)); the plaintext token exists only in the emailed link.
+    $hashedToken = hash('sha256', $token);
+    $stmt->bind_param("ssi", $hashedToken, $expires, $user_id);
     
     if (!$stmt->execute()) {
         log_security_event('Failed to save verification token', [
@@ -77,19 +75,23 @@ function generateVerificationToken($user_id) {
 function sendVerificationEmail($email, $name, $token) {
     // Get the site URL
     $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'];
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    if (!preg_match('/^[A-Za-z0-9.-]+(:[0-9]+)?$/', $host)) {
+        log_security_event('Verification email not sent: invalid Host header', ['host' => $host]);
+        return false;
+    }
     $baseUrl = $protocol . '://' . $host;
     
     // Create verification link
-    $verificationLink = $baseUrl . '/verify_email.php?token=' . $token;
+    $verificationLink = $baseUrl . '/verify_email.php?token=' . urlencode($token);
     
     // Email subject
-    $subject = 'Verify Your Email Address - Khareed Becho';
+    $subject = 'Verify Your Email Address - KhareedBecho';
     
     // Email headers
     $headers = "MIME-Version: 1.0" . "\r\n";
     $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
-    $headers .= 'From: Khareed Becho <noreply@khareedbecho.com>' . "\r\n";
+    $headers .= 'From: KhareedBecho <noreply@khareedbecho.com>' . "\r\n";
     
     // Email body
     $message = '
@@ -111,7 +113,7 @@ function sendVerificationEmail($email, $name, $token) {
                 border-radius: 5px;
             }
             .header {
-                background-color: #3498db;
+                background-color: #5000c9;
                 color: #fff;
                 padding: 15px;
                 text-align: center;
@@ -124,7 +126,7 @@ function sendVerificationEmail($email, $name, $token) {
             .button {
                 display: inline-block;
                 padding: 10px 20px;
-                background-color: #3498db;
+                background-color: #5000c9;
                 color: #fff;
                 text-decoration: none;
                 border-radius: 4px;
@@ -144,18 +146,18 @@ function sendVerificationEmail($email, $name, $token) {
                 <h2>Email Verification</h2>
             </div>
             <div class="content">
-                <p>Dear ' . htmlspecialchars($name) . ',</p>
-                <p>Thank you for registering on Khareed Becho. To complete your registration and activate your account, please verify your email address by clicking the button below:</p>
+                <p>Dear ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ',</p>
+                <p>Thank you for registering on KhareedBecho. To complete your registration and activate your account, please verify your email address by clicking the button below:</p>
                 <p style="text-align: center;">
-                    <a href="' . $verificationLink . '" class="button">Verify Email Address</a>
+                    <a href="' . htmlspecialchars($verificationLink, ENT_QUOTES, 'UTF-8') . '" class="button">Verify Email Address</a>
                 </p>
                 <p>If the button above doesn\'t work, copy and paste the following link into your browser:</p>
-                <p style="word-break: break-all; font-size: 12px;">' . $verificationLink . '</p>
+                <p style="word-break: break-all; font-size: 12px;">' . htmlspecialchars($verificationLink, ENT_QUOTES, 'UTF-8') . '</p>
                 <p>This verification link is valid for 24 hours. After that, you\'ll need to request a new verification link.</p>
-                <p>If you didn\'t register for an account on Khareed Becho, please ignore this email.</p>
+                <p>If you didn\'t register for an account on KhareedBecho, please ignore this email.</p>
             </div>
             <div class="footer">
-                <p>&copy; ' . date('Y') . ' Khareed Becho. All rights reserved.</p>
+                <p>&copy; ' . date('Y') . ' KhareedBecho. All rights reserved.</p>
                 <p>This is an automated email, please do not reply.</p>
             </div>
         </div>
@@ -191,9 +193,10 @@ function verifyEmail($token) {
     global $con;
     
     // Validate input
-    if (empty($token) || !ctype_alnum(bin2hex(hex2bin($token)))) {
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
         return ['success' => false, 'message' => 'Invalid verification token.'];
     }
+    $hashedToken = hash('sha256', $token);
     
     // Check if token exists and is valid
     $stmt = $con->prepare("SELECT id, name, email, verification_token, token_expires FROM users WHERE verification_token = ?");
@@ -205,10 +208,10 @@ function verifyEmail($token) {
         return ['success' => false, 'message' => 'An error occurred. Please try again later.'];
     }
     
-    $stmt->bind_param("s", $token);
+    $stmt->bind_param("s", $hashedToken);
     $stmt->execute();
     $result = $stmt->get_result();
-    
+
     if ($result->num_rows === 0) {
         log_security_event('Invalid verification token used', [
             'token' => substr($token, 0, 8) . '...'
@@ -220,7 +223,7 @@ function verifyEmail($token) {
     $stmt->close();
     
     // Check if token is expired
-    $token_expires = strtotime($user['token_expires']);
+    $token_expires = !empty($user['token_expires']) ? strtotime($user['token_expires']) : 0;
     if ($token_expires < time()) {
         log_security_event('Expired verification token used', [
             'user_id' => $user['id'],
@@ -236,7 +239,7 @@ function verifyEmail($token) {
     }
     
     // Update user as verified
-    $update_stmt = $con->prepare("UPDATE users SET is_verified = 'Y', verification_token = NULL, token_expires = NULL WHERE id = ?");
+    $update_stmt = $con->prepare("UPDATE users SET is_verified = 1, verification_token = NULL, token_expires = NULL WHERE id = ?");
     if (!$update_stmt) {
         log_security_event('Database error when updating user verification status', [
             'error' => $con->error,
@@ -308,7 +311,7 @@ function resendVerificationEmail($user_id) {
     $stmt->close();
     
     // Check if already verified
-    if ($user['is_verified'] === 'Y') {
+    if (isVerifiedValue($user['is_verified'])) {
         return ['success' => false, 'message' => 'Your email is already verified.'];
     }
     
@@ -329,7 +332,7 @@ function resendVerificationEmail($user_id) {
     } else {
         return [
             'success' => false, 
-            'message' => 'Failed to send verification email. Please try again later.'
+            'message' => 'Verification email could not be sent on this hosting. Please contact the site admin.'
         ];
     }
 }
@@ -359,5 +362,5 @@ function isEmailVerified($user_id) {
     $user = $result->fetch_assoc();
     $stmt->close();
     
-    return $user['is_verified'] === 'Y';
+    return isVerifiedValue($user['is_verified']);
 }

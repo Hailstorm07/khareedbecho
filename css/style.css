@@ -1,7 +1,7 @@
 * {
     margin: 0;
     padding: 0;
-    outline: 0;
+    /* outlines kept for keyboard focus; see :focus-visible below */
 }
 
 .btn-info:hover {
@@ -18,9 +18,9 @@ body{
 }
 
 
-:focus {
-    outline: 3px solid #4d90fe !important;
-    outline-offset: 2px !important;
+:focus-visible {
+    outline: 3px solid var(--primary, #5000c9);
+    outline-offset: 2px;
 }
 
 /* Ensure sufficient color contrast */
@@ -99,17 +99,17 @@ body{
 }
 
 .form-control:focus {
-    border-color: #4d90fe;
-    box-shadow: 0 0 0 0.25rem rgba(77, 144, 254, 0.25);
+    border-color: var(--primary, #5000c9);
+    box-shadow: 0 0 0 0.25rem rgba(80, 0, 201, 0.22);
 }
 
 a {
-    color: #0047a0; 
-    text-decoration: underline; 
+    color: var(--primary, #5000c9);
+    text-decoration: none;
 }
 
 a:hover, a:focus {
-    color: #00305e; 
+    color: var(--primary-dark, #3700b3);
     text-decoration: underline;
 }
 
@@ -141,13 +141,15 @@ a:hover, a:focus {
 
 /* Ensure buttons have sufficient contrast */
 .btn-primary {
-    background-color: #0047a0; /* Darker blue for better contrast */
-    border-color: #0047a0;
+    background-color: var(--primary, #5000c9);
+    border-color: var(--primary, #5000c9);
+    color: #ffffff;
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    background-color: #00305e; /* Even darker on hover/focus for better contrast */
-    border-color: #00305e;
+    background-color: var(--primary-dark, #3700b3);
+    border-color: var(--primary-dark, #3700b3);
+    color: #ffffff;
 }
 
 /* Ensure form validation states have sufficient contrast */

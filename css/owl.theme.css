@@ -75,5 +75,6 @@
 /* preloading images */
 .owl-item.loading{
 	min-height: 150px;
-	background: url(AjaxLoader.gif) no-repeat center center
+	/* AjaxLoader.gif did not exist in css/ — plain tinted placeholder. */
+	background-color: var(--primary-tint, #efe6ff);
 }

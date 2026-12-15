@@ -1,4 +1,5 @@
 <?php
+require_once "../function/admin_auth.php"; // Security check
 include 'admin-header.php';
 include 'admin-sidebar.php';
 ?>
@@ -64,7 +65,7 @@ include 'admin-sidebar.php';
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="mb-0">Total Reports</h6>
-                                <h2 class="mb-0 mt-2">124</h2>
+                                <h2 class="mb-0 mt-2"><span id="stat-total">–</span></h2>
                             </div>
                             <div class="stat-icon">
                                 <i class="fas fa-flag fa-2x"></i>
@@ -79,7 +80,7 @@ include 'admin-sidebar.php';
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="mb-0">Pending</h6>
-                                <h2 class="mb-0 mt-2">42</h2>
+                                <h2 class="mb-0 mt-2"><span id="stat-pending">–</span></h2>
                             </div>
                             <div class="stat-icon">
                                 <i class="fas fa-clock fa-2x"></i>
@@ -94,7 +95,7 @@ include 'admin-sidebar.php';
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="mb-0">Resolved</h6>
-                                <h2 class="mb-0 mt-2">68</h2>
+                                <h2 class="mb-0 mt-2"><span id="stat-resolved">–</span></h2>
                             </div>
                             <div class="stat-icon">
                                 <i class="fas fa-check-circle fa-2x"></i>
@@ -109,7 +110,7 @@ include 'admin-sidebar.php';
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="mb-0">Blocked Users</h6>
-                                <h2 class="mb-0 mt-2">14</h2>
+                                <h2 class="mb-0 mt-2"><span id="stat-blocked">–</span></h2>
                             </div>
                             <div class="stat-icon">
                                 <i class="fas fa-ban fa-2x"></i>
@@ -122,14 +123,6 @@ include 'admin-sidebar.php';
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">User Reports</h5>
-                <div>
-                    <button type="button" class="btn btn-sm btn-success me-2" id="resolve-selected" disabled>
-                        <i class="fas fa-check me-1"></i> Resolve Selected
-                    </button>
-                    <button type="button" class="btn btn-sm btn-danger" id="block-selected" disabled>
-                        <i class="fas fa-ban me-1"></i> Block Selected Users
-                    </button>
-                </div>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -151,139 +144,14 @@ include 'admin-sidebar.php';
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="user-reports-table">
-                            <tr>
-                                <td>
-                                    <div class="form-check">
-                                        <input class="form-check-input report-checkbox" type="checkbox" id="report-1">
-                                        <label class="form-check-label" for="report-1"></label>
-                                    </div>
-                                </td>
-                                <td>#UR-001</td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm me-2">
-                                            <img src="img/avatars/user1.jpg" alt="User Avatar" class="rounded-circle">
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">John Doe</h6>
-                                            <small class="text-muted">john.doe@example.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm me-2">
-                                            <img src="img/avatars/user2.jpg" alt="Reporter Avatar" class="rounded-circle">
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">Jane Smith</h6>
-                                            <small class="text-muted">jane.smith@example.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>Spam</td>
-                                <td>2023-06-15</td>
-                                <td><span class="badge bg-warning">Pending</span></td>
-                                <td>
-                                    <button type="button" class="btn btn-sm btn-info view-report" data-id="1">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="form-check">
-                                        <input class="form-check-input report-checkbox" type="checkbox" id="report-2">
-                                        <label class="form-check-label" for="report-2"></label>
-                                    </div>
-                                </td>
-                                <td>#UR-002</td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm me-2">
-                                            <img src="img/avatars/user3.jpg" alt="User Avatar" class="rounded-circle">
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">Robert Johnson</h6>
-                                            <small class="text-muted">robert.j@example.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm me-2">
-                                            <img src="img/avatars/user4.jpg" alt="Reporter Avatar" class="rounded-circle">
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">Michael Brown</h6>
-                                            <small class="text-muted">michael.b@example.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>Scam/Fraud</td>
-                                <td>2023-06-14</td>
-                                <td><span class="badge bg-info">Investigating</span></td>
-                                <td>
-                                    <button type="button" class="btn btn-sm btn-info view-report" data-id="2">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="form-check">
-                                        <input class="form-check-input report-checkbox" type="checkbox" id="report-3">
-                                        <label class="form-check-label" for="report-3"></label>
-                                    </div>
-                                </td>
-                                <td>#UR-003</td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm me-2">
-                                            <img src="img/avatars/user5.jpg" alt="User Avatar" class="rounded-circle">
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">Sarah Wilson</h6>
-                                            <small class="text-muted">sarah.w@example.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm me-2">
-                                            <img src="img/avatars/user6.jpg" alt="Reporter Avatar" class="rounded-circle">
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">David Miller</h6>
-                                            <small class="text-muted">david.m@example.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>Harassment</td>
-                                <td>2023-06-12</td>
-                                <td><span class="badge bg-success">Resolved</span></td>
-                                <td>
-                                    <button type="button" class="btn btn-sm btn-info view-report" data-id="3">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
+                        <tbody id="user-reports-table"><tr><td colspan="8" class="text-center text-muted">Loading…</td></tr></tbody>
                     </table>
                 </div>
-                <!-- Pagination -->
                 <nav aria-label="User reports pagination" class="mt-4">
                     <ul class="pagination justify-content-center">
-                        <li class="page-item disabled">
-                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
-                        </li>
-                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">3</a></li>
-                        <li class="page-item">
-                            <a class="page-link" href="#">Next</a>
-                        </li>
+                        <li class="page-item disabled" id="reports-prev"><a class="page-link" href="#">Previous</a></li>
+                        <li class="page-item disabled"><span class="page-link" id="reports-page-info">Page 1</span></li>
+                        <li class="page-item disabled" id="reports-next"><a class="page-link" href="#">Next</a></li>
                     </ul>
                 </nav>
             </div>
@@ -304,70 +172,35 @@ include 'admin-sidebar.php';
                     <div class="col-md-6">
                         <h6>Reported User</h6>
                         <div class="d-flex align-items-center mb-3">
-                            <div class="avatar avatar-md me-3">
-                                <img src="img/avatars/user1.jpg" alt="User Avatar" class="rounded-circle" id="modal-user-avatar">
-                            </div>
                             <div>
-                                <h5 class="mb-0" id="modal-user-name">John Doe</h5>
-                                <p class="text-muted mb-0" id="modal-user-email">john.doe@example.com</p>
+                                <h5 class="mb-0" id="modal-user-name">–</h5>
+                                <p class="text-muted mb-0" id="modal-user-email">–</p>
                             </div>
                         </div>
                         <div class="mb-3">
-                            <p><strong>User ID:</strong> <span id="modal-user-id">12345</span></p>
-                            <p><strong>Account Type:</strong> <span id="modal-user-type">Seller</span></p>
-                            <p><strong>Registration Date:</strong> <span id="modal-user-reg-date">2023-01-15</span></p>
-                            <p><strong>Total Reports:</strong> <span id="modal-total-reports">3</span></p>
-                        </div>
-                        <div class="mb-3">
-                            <h6>User Activity</h6>
-                            <p><strong>Products Listed:</strong> <span id="modal-products-count">12</span></p>
-                            <p><strong>Last Active:</strong> <span id="modal-last-active">2023-06-14</span></p>
+                            <p><strong>User ID:</strong> <span id="modal-user-id">–</span></p>
+                            <p><strong>Account Type:</strong> <span id="modal-user-type">–</span></p>
+                            <p><strong>Registration Date:</strong> <span id="modal-user-reg-date">–</span></p>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <h6>Report Information</h6>
                         <div class="mb-3">
-                            <p><strong>Report ID:</strong> <span id="modal-report-id">#UR-001</span></p>
-                            <p><strong>Reported By:</strong> <span id="modal-reporter-name">Jane Smith</span></p>
-                            <p><strong>Report Date:</strong> <span id="modal-report-date">2023-06-15</span></p>
-                            <p><strong>Report Type:</strong> <span id="modal-report-type">Spam</span></p>
-                            <p><strong>Status:</strong> <span class="badge bg-warning" id="modal-report-status">Pending</span></p>
+                            <p><strong>Report ID:</strong> <span id="modal-report-id">–</span></p>
+                            <p><strong>Reported By:</strong> <span id="modal-reporter-name">–</span></p>
+                            <p><strong>Report Date:</strong> <span id="modal-report-date">–</span></p>
+                            <p><strong>Report Type:</strong> <span id="modal-report-type">–</span></p>
+                            <p><strong>Status:</strong> <span class="badge bg-warning" id="modal-report-status">–</span></p>
                         </div>
                         <div class="mb-3">
                             <h6>Report Description</h6>
-                            <p id="modal-report-description">This user is sending spam messages to multiple users and posting fake listings with misleading information.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-12">
-                        <h6>Evidence</h6>
-                        <div class="evidence-images mb-3" id="modal-evidence-images">
-                            <div class="row">
-                                <div class="col-md-4 mb-2">
-                                    <img src="img/evidence/screenshot1.jpg" alt="Evidence 1" class="img-fluid rounded">
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <img src="img/evidence/screenshot2.jpg" alt="Evidence 2" class="img-fluid rounded">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-12">
-                        <h6>Admin Notes</h6>
-                        <div class="mb-3">
-                            <textarea class="form-control" id="modal-admin-notes" rows="3" placeholder="Add notes about this report"></textarea>
+                            <p id="modal-report-description">–</p>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-warning" id="modal-investigate-btn">Mark as Investigating</button>
-                <button type="button" class="btn btn-danger" id="modal-block-btn">Block User</button>
-                <button type="button" class="btn btn-success" id="modal-resolve-btn">Resolve Report</button>
             </div>
         </div>
     </div>
@@ -375,105 +208,71 @@ include 'admin-sidebar.php';
 
 <!-- JavaScript for User Reports Page -->
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Handle select all checkbox
-        $('#select-all').change(function() {
-            $('.report-checkbox').prop('checked', $(this).prop('checked'));
-            updateBulkActionButtons();
-        });
-        
-        // Handle individual checkboxes
-        $(document).on('change', '.report-checkbox', function() {
-            updateBulkActionButtons();
-            
-            // Update select all checkbox
-            if ($('.report-checkbox:checked').length === $('.report-checkbox').length) {
-                $('#select-all').prop('checked', true);
+(function () {
+    var currentPage = 1, totalPages = 0, reportsById = {};
+    function badge(status) {
+        var cls = {pending:'bg-warning', investigating:'bg-info', resolved:'bg-success', dismissed:'bg-secondary'}[status] || 'bg-secondary';
+        return '<span class="badge ' + cls + '">' + kbEsc(status || 'unknown') + '</span>';
+    }
+    function load(page) {
+        currentPage = page;
+        $.getJSON('api/getUserReports.php', {
+            page: page, limit: 10,
+            status: $('#status-filter').val(),
+            report_type: $('#report-type').val(),
+            search: $('#search-reports').val()
+        }).done(function (res) {
+            var rows = (res && res.data) || [];
+            reportsById = {};
+            if (!rows.length) {
+                $('#user-reports-table').html('<tr><td colspan="8" class="text-center text-muted">No user reports found.</td></tr>');
             } else {
-                $('#select-all').prop('checked', false);
+                $('#user-reports-table').html(rows.map(function (r) {
+                    reportsById[r.id] = r;
+                    return '<tr><td></td><td>#' + kbEsc(r.id) + '</td>'
+                        + '<td><h6 class="mb-0">' + kbEsc(r.user_name || '') + '</h6><small class="text-muted">' + kbEsc(r.user_email || '') + '</small></td>'
+                        + '<td><h6 class="mb-0">' + kbEsc(r.reporter_name || '') + '</h6><small class="text-muted">' + kbEsc(r.reporter_email || '') + '</small></td>'
+                        + '<td>' + kbEsc(r.reason || '') + '</td><td>' + kbEsc(r.date || '') + '</td>'
+                        + '<td>' + badge(r.status) + '</td>'
+                        + '<td><button type="button" class="btn btn-sm btn-info view-report" data-id="' + kbEsc(r.id) + '"><i class="fas fa-eye"></i></button></td></tr>';
+                }).join(''));
             }
+            var s = (res && res.stats) || {};
+            $('#stat-total').text(s.total != null ? s.total : '–');
+            $('#stat-pending').text(s.pending != null ? s.pending : '–');
+            $('#stat-resolved').text(s.resolved != null ? s.resolved : '–');
+            $('#stat-blocked').text(s.blocked != null ? s.blocked : '–');
+            totalPages = (res && res.pagination && res.pagination.total_pages) || 0;
+            $('#reports-page-info').text('Page ' + currentPage + (totalPages ? ' of ' + totalPages : ''));
+            $('#reports-prev').toggleClass('disabled', currentPage <= 1);
+            $('#reports-next').toggleClass('disabled', !totalPages || currentPage >= totalPages);
+        }).fail(function () {
+            $('#user-reports-table').html('<tr><td colspan="8" class="text-center text-danger">Could not load reports.</td></tr>');
         });
-        
-        // Update bulk action buttons state
-        function updateBulkActionButtons() {
-            if ($('.report-checkbox:checked').length > 0) {
-                $('#resolve-selected, #block-selected').prop('disabled', false);
-            } else {
-                $('#resolve-selected, #block-selected').prop('disabled', true);
-            }
-        }
-        
-        $(document).on('click', '.view-report', function() {
-            const reportId = $(this).data('id');
-            
-            $('#report-modal').modal('show');
-            
-            if (reportId === 1) {
-                $('#modal-report-status').removeClass().addClass('badge bg-warning').text('Pending');
-            } else if (reportId === 2) {
-                $('#modal-report-status').removeClass().addClass('badge bg-info').text('Investigating');
-            } else {
-                $('#modal-report-status').removeClass().addClass('badge bg-success').text('Resolved');
-            }
-        });
-        
-        $('#modal-investigate-btn').click(function() {
-            alert('Report marked as investigating!');
-            $('#modal-report-status').removeClass().addClass('badge bg-info').text('Investigating');
-        });
-        
-        $('#modal-resolve-btn').click(function() {
-            alert('Report resolved!');
-            $('#modal-report-status').removeClass().addClass('badge bg-success').text('Resolved');
-        });
-        
-        $('#modal-block-btn').click(function() {
-            if (confirm('Are you sure you want to block this user? This will prevent them from accessing the platform.')) {
-                alert('User blocked!');
-                $('#report-modal').modal('hide');
-            }
-        });
-        
-        $('#resolve-selected').click(function() {
-            const selectedIds = [];
-            $('.report-checkbox:checked').each(function() {
-                selectedIds.push($(this).attr('id').replace('report-', ''));
-            });
-            
-            alert('Resolved ' + selectedIds.length + ' reports!');
-        });
-        
-        $('#block-selected').click(function() {
-            const selectedIds = [];
-            $('.report-checkbox:checked').each(function() {
-                selectedIds.push($(this).attr('id').replace('report-', ''));
-            });
-            
-            if (confirm('Are you sure you want to block ' + selectedIds.length + ' users? This will prevent them from accessing the platform.')) {
-                alert('Blocked ' + selectedIds.length + ' users!');
-            }
-        });
-        
-        $('#apply-filters').click(function() {
-            const status = $('#status-filter').val();
-            const reportType = $('#report-type').val();
-            const searchTerm = $('#search-reports').val();
-            
-            console.log('Filtering by:', { status, reportType, searchTerm });
+    }
+    $(function () {
+        load(1);
+        $('#apply-filters').click(function () { load(1); });
+        $('#reports-prev a').click(function (e) { e.preventDefault(); if (currentPage > 1) { load(currentPage - 1); } });
+        $('#reports-next a').click(function (e) { e.preventDefault(); if (currentPage < totalPages) { load(currentPage + 1); } });
+        $(document).on('click', '.view-report', function () {
+            var r = reportsById[$(this).data('id')];
+            if (!r) { return; }
+            $('#modal-user-name').text(r.user_name || '–');
+            $('#modal-user-email').text(r.user_email || '–');
+            $('#modal-user-id').text(r.reported_user_id != null ? r.reported_user_id : '–');
+            $('#modal-user-type').text(r.user_type || '–');
+            $('#modal-user-reg-date').text(r.user_reg_date || '–');
+            $('#modal-report-id').text('#' + r.id);
+            $('#modal-reporter-name').text(r.reporter_name || '–');
+            $('#modal-report-date').text(r.date || '–');
+            $('#modal-report-type').text(r.reason || '–');
+            $('#modal-report-status').text(r.status || '–');
+            $('#modal-report-description').text(r.description || '–');
+            kbShowModal('#report-modal');
         });
     });
-    
-    function loadUserReports(page = 1, filters = {}) {
-    }
-    
-    function updateReportsTable(data) {
-    }
-    
-    function updatePagination(pagination) {
-    }
-    
-    function updateReportStats(stats) {
-    }
+})();
 </script>
 
 <?php

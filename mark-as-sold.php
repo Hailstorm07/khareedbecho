@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $product_id = intval($_POST['product_id']);
     
     // Check if the product exists and belongs to the user
-    $stmt = $con->prepare("SELECT user_id FROM product WHERE id = ?");
+    $stmt = $con->prepare("SELECT user_id, status FROM product WHERE id = ?");
     if (!$stmt) {
         log_security_event('Database error on mark-as-sold.php', [
             'error' => $con->error,
@@ -77,8 +77,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
     
-    // Mark the product as sold
-    $update_stmt = $con->prepare("UPDATE product SET status = 'sold', sold_date = NOW() WHERE id = ?");
+    if (($product['status'] ?? '') === 'sold') {
+        $_SESSION['success_message'] = "This product is already marked as sold.";
+        $stmt->close();
+        header("Location: profile.php");
+        exit();
+    }
+
+    // Mark the product as sold. Ownership is enforced again in the UPDATE
+    // itself (product.user_id = session user), not only by the check above.
+    $update_stmt = $con->prepare("UPDATE product SET status = 'sold', sold_date = NOW() WHERE id = ? AND user_id = ?");
     if (!$update_stmt) {
         log_security_event('Database error on mark-as-sold.php during update', [
             'error' => $con->error,
@@ -90,7 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
     
-    $update_stmt->bind_param("i", $product_id);
+    $session_user_id = (int)$_SESSION['user_id'];
+    $update_stmt->bind_param("ii", $product_id, $session_user_id);
     $update_stmt->execute();
     
     if ($update_stmt->affected_rows > 0) {
@@ -118,12 +127,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->close();
     $update_stmt->close();
     
-    // Redirect back to the product details page
-    header("Location: itemDetails.php?id=" . $product_id);
+    // Redirect back to the owner's profile / ads list
+    header("Location: profile.php");
     exit();
 } else {
-    // If not a POST request, redirect to home
-    header("Location: index.php");
+    // State changes are POST-only; a GET link must never mark an ad sold.
+    header("Location: profile.php");
     exit();
 }
 ?> 

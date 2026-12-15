@@ -5,10 +5,10 @@
     </div>
     <div class="sidebar-header">
         <div class="admin-profile">
-            <img src="img/admin-avatar.png" alt="Admin" class="admin-avatar">
+            <img src="assets/images/khareed-becho-logo-icon.svg" alt="Admin" class="admin-avatar">
             <div class="admin-info">
-                <h5 class="admin-name">Admin User</h5>
-                <p class="admin-role">Super Administrator</p>
+                <h5 class="admin-name"><?php echo htmlspecialchars(trim(($_SESSION['admin_firstname'] ?? '') . ' ' . ($_SESSION['admin_lastname'] ?? '')) ?: ($_SESSION['username'] ?? 'Admin'), ENT_QUOTES, 'UTF-8'); ?></h5>
+                <p class="admin-role">Administrator</p>
             </div>
         </div>
     </div>
@@ -26,337 +26,48 @@
     
     <div class="sidebar-menu">
         <ul class="nav nav-pills nav-sidebar flex-column" id="admin-sidebar-menu">
-            <!-- Dashboard -->
-            <li class="nav-item">
-                <a href="index.php" class="nav-link active">
-                    <i class="fas fa-tachometer-alt"></i>
-                    <span>Dashboard</span>
-                </a>
-            </li>
-            
-            <!-- Products Management -->
+            <li class="nav-item"><a href="index.php" class="nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
             <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-box"></i>
-                    <span>Products</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
+                <a href="#" class="nav-link nav-dropdown-toggle"><i class="fas fa-box"></i><span>Products</span><i class="fas fa-chevron-right dropdown-indicator"></i></a>
                 <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="product.php" class="nav-link">
-                            <i class="fas fa-list"></i>
-                            <span>All Products</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="add-product.php" class="nav-link">
-                            <i class="fas fa-plus"></i>
-                            <span>Add New Product</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="manageCategory.php" class="nav-link">
-                            <i class="fas fa-tags"></i>
-                            <span>Categories</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="manageSubcategory.php" class="nav-link">
-                            <i class="fas fa-tag"></i>
-                            <span>Sub-Categories</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="product-reviews.php" class="nav-link">
-                            <i class="fas fa-star"></i>
-                            <span>Product Reviews</span>
-                            <span class="badge badge-warning ml-auto">12</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="product-reports.php" class="nav-link">
-                            <i class="fas fa-flag"></i>
-                            <span>Reported Products</span>
-                            <span class="badge badge-danger ml-auto">5</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="product.php" class="nav-link"><i class="fas fa-box"></i><span>All Products</span></a></li>
+                    <li class="nav-item"><a href="add-product.php" class="nav-link"><i class="fas fa-plus"></i><span>Add Product</span></a></li>
+                    <li class="nav-item"><a href="manageCategory.php" class="nav-link"><i class="fas fa-tags"></i><span>Categories</span></a></li>
+                    <li class="nav-item"><a href="manageSubcategory.php" class="nav-link"><i class="fas fa-tag"></i><span>Subcategories</span></a></li>
                 </ul>
             </li>
-            
-            <!-- Location Management -->
             <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Locations</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
+                <a href="#" class="nav-link nav-dropdown-toggle"><i class="fas fa-map-marker-alt"></i><span>Areas</span><i class="fas fa-chevron-right dropdown-indicator"></i></a>
                 <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="manageArea.php" class="nav-link">
-                            <i class="fas fa-map"></i>
-                            <span>Areas</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="manageSubarea.php" class="nav-link">
-                            <i class="fas fa-map-signs"></i>
-                            <span>Sub Areas</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="manageArea.php" class="nav-link"><i class="fas fa-map"></i><span>Areas</span></a></li>
+                    <li class="nav-item"><a href="manageSubarea.php" class="nav-link"><i class="fas fa-map-pin"></i><span>Subareas</span></a></li>
                 </ul>
             </li>
-            
-            <!-- User Management -->
             <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-users"></i>
-                    <span>Users</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
+                <a href="#" class="nav-link nav-dropdown-toggle"><i class="fas fa-users"></i><span>Users</span><i class="fas fa-chevron-right dropdown-indicator"></i></a>
                 <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="manageUser.php" class="nav-link">
-                            <i class="fas fa-user"></i>
-                            <span>All Users</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="add-user.php" class="nav-link">
-                            <i class="fas fa-user-plus"></i>
-                            <span>Add New User</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="user-verification.php" class="nav-link">
-                            <i class="fas fa-user-check"></i>
-                            <span>Verification Requests</span>
-                            <span class="badge badge-info ml-auto">8</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="user-reports.php" class="nav-link">
-                            <i class="fas fa-user-shield"></i>
-                            <span>Reported Users</span>
-                            <span class="badge badge-danger ml-auto">3</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="manageUser.php" class="nav-link"><i class="fas fa-users"></i><span>All Users</span></a></li>
+                    <li class="nav-item"><a href="add-user.php" class="nav-link"><i class="fas fa-user-plus"></i><span>Add User</span></a></li>
+                    <li class="nav-item"><a href="user-verification.php" class="nav-link"><i class="fas fa-user-check"></i><span>Verification</span></a></li>
+                    <li class="nav-item"><a href="user-reports.php" class="nav-link"><i class="fas fa-flag"></i><span>User Reports</span></a></li>
                 </ul>
             </li>
-            
-            <!-- Admin Management -->
             <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-user-tie"></i>
-                    <span>Admins</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
+                <a href="#" class="nav-link nav-dropdown-toggle"><i class="fas fa-user-shield"></i><span>Admins</span><i class="fas fa-chevron-right dropdown-indicator"></i></a>
                 <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="manageAdmin.php" class="nav-link">
-                            <i class="fas fa-users-cog"></i>
-                            <span>All Admins</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="add-admin.php" class="nav-link">
-                            <i class="fas fa-user-plus"></i>
-                            <span>Add New Admin</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="admin-roles.php" class="nav-link">
-                            <i class="fas fa-user-tag"></i>
-                            <span>Roles & Permissions</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="admin-activity.php" class="nav-link">
-                            <i class="fas fa-history"></i>
-                            <span>Activity Log</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="manageAdmin.php" class="nav-link"><i class="fas fa-user-shield"></i><span>All Admins</span></a></li>
+                    <li class="nav-item"><a href="create-admin.php" class="nav-link"><i class="fas fa-user-plus"></i><span>Create Admin</span></a></li>
                 </ul>
-            </li>
-            
-            <!-- Reports & Analytics -->
-            <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Reports</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
-                <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="sales-report.php" class="nav-link">
-                            <i class="fas fa-chart-line"></i>
-                            <span>Sales Analytics</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="user-report.php" class="nav-link">
-                            <i class="fas fa-user-chart"></i>
-                            <span>User Analytics</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="product-report.php" class="nav-link">
-                            <i class="fas fa-box-open"></i>
-                            <span>Product Analytics</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="custom-report.php" class="nav-link">
-                            <i class="fas fa-file-alt"></i>
-                            <span>Custom Reports</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="export-data.php" class="nav-link">
-                            <i class="fas fa-file-export"></i>
-                            <span>Export Data</span>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            
-            <!-- Communications -->
-            <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-comments"></i>
-                    <span>Communications</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
-                <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="messages.php" class="nav-link">
-                            <i class="fas fa-envelope"></i>
-                            <span>Messages</span>
-                            <span class="badge badge-primary ml-auto">15</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="email-campaigns.php" class="nav-link">
-                            <i class="fas fa-mail-bulk"></i>
-                            <span>Email Campaigns</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="notifications.php" class="nav-link">
-                            <i class="fas fa-bell"></i>
-                            <span>Notifications</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="feedback.php" class="nav-link">
-                            <i class="fas fa-comment-alt"></i>
-                            <span>User Feedback</span>
-                            <span class="badge badge-warning ml-auto">7</span>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            
-            <!-- Content Management -->
-            <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-file-alt"></i>
-                    <span>Content</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
-                <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="pages.php" class="nav-link">
-                            <i class="fas fa-file"></i>
-                            <span>Pages</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="banners.php" class="nav-link">
-                            <i class="fas fa-image"></i>
-                            <span>Banners</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="announcements.php" class="nav-link">
-                            <i class="fas fa-bullhorn"></i>
-                            <span>Announcements</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="faq.php" class="nav-link">
-                            <i class="fas fa-question-circle"></i>
-                            <span>FAQ</span>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            
-            <!-- System Settings -->
-            <li class="nav-item nav-dropdown">
-                <a href="#" class="nav-link nav-dropdown-toggle">
-                    <i class="fas fa-cogs"></i>
-                    <span>Settings</span>
-                    <i class="fas fa-chevron-right dropdown-indicator"></i>
-                </a>
-                <ul class="nav-dropdown-items">
-                    <li class="nav-item">
-                        <a href="general-settings.php" class="nav-link">
-                            <i class="fas fa-sliders-h"></i>
-                            <span>General Settings</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="appearance.php" class="nav-link">
-                            <i class="fas fa-paint-brush"></i>
-                            <span>Appearance</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="security.php" class="nav-link">
-                            <i class="fas fa-shield-alt"></i>
-                            <span>Security</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="backup.php" class="nav-link">
-                            <i class="fas fa-database"></i>
-                            <span>Backup & Restore</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="system-logs.php" class="nav-link">
-                            <i class="fas fa-clipboard-list"></i>
-                            <span>System Logs</span>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            
-            <!-- Help & Support -->
-            <li class="nav-item">
-                <a href="help.php" class="nav-link">
-                    <i class="fas fa-question-circle"></i>
-                    <span>Help & Support</span>
-                </a>
             </li>
         </ul>
     </div>
     
     <div class="sidebar-footer">
         <div class="sidebar-footer-item">
-            <a href="admin-profile.php" data-toggle="tooltip" title="Profile">
-                <i class="fas fa-user"></i>
-            </a>
+            <a href="../index.php" title="Visit Site"><i class="fas fa-globe"></i></a>
         </div>
         <div class="sidebar-footer-item">
-            <a href="admin-settings.php" data-toggle="tooltip" title="Settings">
-                <i class="fas fa-cog"></i>
-            </a>
-        </div>
-        <div class="sidebar-footer-item">
-            <a href="../admin/index.php" data-toggle="tooltip" title="Logout">
-                <i class="fas fa-power-off"></i>
-            </a>
+            <a href="../logout.php" title="Logout"><i class="fas fa-power-off"></i></a>
         </div>
     </div>
 </div>

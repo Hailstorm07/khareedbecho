@@ -1,25 +1,8 @@
 <?php
 require 'db_config.php';
-
-
-  $id  = $_POST["id"];
-  $post = $_POST;
-
-  $sql = "UPDATE category SET categoryname = '".$post['categoryname']."'
-
-    ,categorydescription = '".$post['categorydescription']."' 
-
-    WHERE id = '".$id."'";
-
-  $result = $con->query($sql);
-
-
-  $sql = "SELECT * FROM category WHERE id = '".$id."'"; 
-
-  $result = $con->query($sql);
-
-  $data = $result->fetch_assoc();
-
-
-echo json_encode($data);
-?>
+$id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+$name = trim($_POST['categoryname'] ?? '');
+$desc = trim($_POST['categorydescription'] ?? '');
+kb_execute($con, "UPDATE category SET categoryname = ?, categorydescription = ? WHERE id = ?", 'ssi', [$name, $desc, $id]);
+$row = kb_fetch_one($con, "SELECT id, categoryname, categorydescription FROM category WHERE id = ?", 'i', [$id]);
+kb_json($row);

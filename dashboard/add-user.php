@@ -1,4 +1,5 @@
 <?php
+require_once "../function/admin_auth.php"; // Security check
 include 'admin-header.php';
 include 'admin-sidebar.php';
 ?>
@@ -360,11 +361,12 @@ $(document).ready(function() {
     $.ajax({
         url: 'api/getArea.php',
         type: 'GET',
+        data: { limit: 500 },
         dataType: 'json',
         success: function(data) {
             var options = '<option value="">Select Area</option>';
-            $.each(data, function(index, area) {
-                options += '<option value="' + area.id + '">' + area.name + '</option>';
+            $.each(data.data || [], function(index, area) {
+                options += '<option value="' + area.id + '">' + kbEsc(area.areaname) + '</option>';
             });
             $('#user_area').html(options);
         },
@@ -378,14 +380,14 @@ $(document).ready(function() {
         var areaId = $(this).val();
         if (areaId) {
             $.ajax({
-                url: 'api/subareaSelect.php',
+                url: 'api/getSubarea.php',
                 type: 'GET',
                 data: { area_id: areaId },
                 dataType: 'json',
                 success: function(data) {
                     var options = '<option value="">Select Subarea</option>';
                     $.each(data, function(index, subarea) {
-                        options += '<option value="' + subarea.id + '">' + subarea.name + '</option>';
+                        options += '<option value="' + subarea.id + '">' + kbEsc(subarea.name) + '</option>';
                     });
                     $('#user_subarea').html(options);
                 },

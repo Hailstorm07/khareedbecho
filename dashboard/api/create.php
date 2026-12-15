@@ -1,23 +1,10 @@
 <?php
 require 'db_config.php';
-
-  $post = $_POST;
-
-  $sql = "INSERT INTO category (categoryname,categorydescription) 
-
-	VALUES ('".$post['categoryname']."','".$post['categorydescription']."')";
-
-
-  $result = $con->query($sql);
-
-
-  $sql = "SELECT * FROM category Order by id desc LIMIT 1"; 
-
-  $result = $con->query($sql);
-
-  $data = $result->fetch_assoc();
-
-
-//echo json_encode($data);
-header ('Location ../index.php');
-?>
+$name = trim($_POST['categoryname'] ?? '');
+$desc = trim($_POST['categorydescription'] ?? '');
+if ($name === '') {
+    kb_json(['status' => 'error', 'message' => 'Category name is required'], 422);
+}
+kb_execute($con, "INSERT INTO category (categoryname, categorydescription) VALUES (?, ?)", 'ss', [$name, $desc]);
+$row = kb_fetch_one($con, "SELECT id, categoryname, categorydescription FROM category WHERE id = ?", 'i', [(int) $con->insert_id]);
+kb_json($row);

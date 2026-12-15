@@ -1,34 +1,41 @@
 <?php
-require "function/connection.php";
+require_once __DIR__ . '/function/connection.php';
 
-if(isset($_GET['action'])){
+header('Content-Type: application/json; charset=utf-8');
 
-if(	$_GET['action'] == "populate"){
-$query = "SELECT distinct(`areaname``) as c FROM `area` WHERE 1";
-$queryResult = $conn->query($query);
-if($queryResult->num_rows > 0){
-	$r = array();
-	while($row = $queryResult->fetch_array(MYSQLI_ASSOC)){
-		$r[] =  $row['c'];
-		}
-		echo json_encode($r);
-		$conn->close();
-	}
-}
+$action = isset($_GET['action']) ? (string) $_GET['action'] : '';
 
-if(	$_GET['action'] == "showArae"){
-	//echo json_encode($_GET['batch']);
-	$areaQuery = "select * from area where areaname='".$_GET['areaname']."'";
-	$areaQueryResult = $conn->query($areaQuery);
-	if($areaQueryResult->num_rows > 0){
-		$r = array();
-		while($row = $areaQueryResul->fetch_array(MYSQLI_ASSOC)){
-		$r[] = $row;	
-			}
-		echo json_encode($r);	
-		}
-	//else echo json_encode(["no data found"]);	
-	
-	}
-	
+try {
+    if ($action === 'populate') {
+        $result = $con->query("SELECT DISTINCT areaname AS c FROM area ORDER BY areaname ASC");
+        $areas = [];
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $areas[] = (string) $row['c'];
+            }
+        }
+        echo json_encode($areas);
+    } elseif ($action === 'showArae' || $action === 'showArea') {
+        // 'showArae' is the original (misspelled) action name; keep it
+        // working alongside the corrected spelling.
+        $areaName = isset($_GET['areaname']) ? (string) $_GET['areaname'] : '';
+        $stmt = $con->prepare("SELECT * FROM area WHERE areaname = ?");
+        $stmt->bind_param('s', $areaName);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $areas = [];
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $areas[] = $row;
+            }
+        }
+        $stmt->close();
+        echo json_encode($areas);
+    } else {
+        http_response_code(400);
+        echo json_encode(['error' => 'Unknown action.']);
+    }
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['error' => 'Could not load areas.']);
 }

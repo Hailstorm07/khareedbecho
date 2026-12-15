@@ -30,9 +30,9 @@ if (!isset($isProduction)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Server Error - KhareedBecho</title>
-    <link rel="stylesheet" href="./css/bootstrap5.min.css">
-    <link rel="stylesheet" href="./css/font-awesome.min.css">
-    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/css/style.css">
     <style>
         .error-container {
             text-align: center;
@@ -100,7 +100,7 @@ if (!isset($isProduction)) {
                     <?php endif; ?>
                     
                     <div class="error-actions">
-                        <a href="./index.php" class="btn btn-primary btn-lg">
+                        <a href="/index.php" class="btn btn-primary btn-lg">
                             <i class="fa fa-home"></i> Back to Homepage
                         </a>
                         <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg ms-2">
@@ -112,7 +112,7 @@ if (!isset($isProduction)) {
         </div>
     </div>
     
-    <script src="./js/jquery.min.js"></script>
-    <script src="./js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -21,9 +21,8 @@ if (empty($email) || !$verification_sent) {
     exit();
 }
 
-// Clear session data after displaying the notice once
-unset($_SESSION['registered_email']);
-unset($_SESSION['verification_email_sent']);
+// Session email is kept so the resend form below can still find the
+// account on POST (clearing it here broke that form).
 
 $result = null;
 
@@ -51,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user = $result_data->fetch_assoc();
             
             // Check if already verified
-            if ($user['is_verified'] === 'Y') {
+            if (isVerifiedValue($user['is_verified'])) {
                 $result = [
                     'success' => true,
                     'message' => 'Your email is already verified. You can now login.',
@@ -76,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Email Verification - Khareed Becho</title>
+    <title>Email Verification - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <style>
         .verification-container {
@@ -118,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 80px;
             text-align: center;
             margin-bottom: 20px;
-            color: #3498db;
+            color: #5000c9;
             display: block;
         }
         
@@ -135,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 20px;
             background-color: #f8f9fa;
             border-radius: 8px;
-            border-left: 4px solid #3498db;
+            border-left: 4px solid #5000c9;
         }
         
         .step {
@@ -156,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background-color: #3498db;
+            background-color: #5000c9;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -184,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="container py-5">
         <div class="verification-container">
             <div class="verification-logo">
-                <img src="images/logo.png" alt="Khareed Becho Logo">
+                <img src="images/logo.svg" alt="KhareedBecho Logo">
             </div>
             
             <?php if ($result !== null): ?>
@@ -227,7 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="steps-container">
                     <div class="step">
                         <strong>Check your inbox</strong>
-                        <p>Look for an email from "Khareed Becho" with the subject "Verify Your Email Address".</p>
+                        <p>Look for an email from "KhareedBecho" with the subject "Verify Your Email Address".</p>
                     </div>
                     <div class="step">
                         <strong>Check your spam/junk folder</strong>

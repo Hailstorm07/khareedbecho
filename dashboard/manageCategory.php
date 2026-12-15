@@ -1,5 +1,5 @@
 <?php
-
+require_once "../function/admin_auth.php"; // Security check
 include("admin-header.php");?>
 
 
@@ -64,11 +64,11 @@ function manageRow(data) {
 	var	rows = '';
 	$.each( data, function( key, value ) {
 	  	rows = rows + '<tr>';
-		//rows = rows + '<td>'+value.id+'</td>';
-	  	rows = rows + '<td>'+value.categoryname+'</td>';
-	  	rows = rows + '<td>'+value.categorydescription+'</td>';
+		//rows = rows + '<td>'+kbEsc(value.id)+'</td>';
+	  	rows = rows + '<td>'+kbEsc(value.categoryname)+'</td>';
+	  	rows = rows + '<td>'+kbEsc(value.categorydescription)+'</td>';
 	  	rows = rows + '<td data-id="'+value.id+'">';
-        rows = rows + '<button data-toggle="modal" data-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
+        rows = rows + '<button data-bs-toggle="modal" data-bs-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
         rows = rows + '<button class="btn btn-danger remove-item">Delete</button>';
         rows = rows + '</td>';
 	  	rows = rows + '</tr>';
@@ -94,7 +94,7 @@ $(".crud-submit").click(function(e){
             $("#create-item").find("input[name='categoryname']").val('');
             $("#create-item").find("textarea[name='categorydescription']").val('');
             getPageData();
-            $(".modal").modal('hide');
+            kbHideModals();
             toastr.success('Item Created Successfully.', 'Success Alert', {timeOut: 5000});
         });
     }else{
@@ -155,7 +155,7 @@ $(".crud-submit-edit").click(function(e){
             data:{categoryname:categoryname, categorydescription:categorydescription,id:id}
         }).done(function(data){
             getPageData();
-            $(".modal").modal('hide');
+            kbHideModals();
             toastr.success('Item Updated Successfully.', 'Success Alert', {timeOut: 5000});
         });
     }else{
@@ -165,7 +165,7 @@ $(".crud-submit-edit").click(function(e){
 });
 });
 	</script>
-    <link href="css/toastr.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
     
 	
     <style type="text/css">
@@ -184,7 +184,7 @@ $(".crud-submit-edit").click(function(e){
 		            <h2>See All Category</h2>
 		        </div>
 		        <div class="pull-right">
-				<button type="button" class="btn btn-success" data-toggle="modal" data-target="#create-item">
+				<button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#create-item">
 					  Create Category
 				</button>
 		        </div>
@@ -215,12 +215,12 @@ $(".crud-submit-edit").click(function(e){
 		  <div class="modal-dialog" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
 		        <h4 class="modal-title" id="myModalLabel">Create Item</h4>
 		      </div>
 
 		      <div class="modal-body">
-		      		<form data-toggle="validator" action-data="api/create.php" method="POST">
+		      		<form action-data="api/create.php" method="POST">
 
 		      			<div class="form-group">
 							<label class="control-label" for="title">Title:</label>
@@ -251,12 +251,12 @@ $(".crud-submit-edit").click(function(e){
 		  <div class="modal-dialog" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
 		        <h4 class="modal-title" id="myModalLabel">Edit Item</h4>
 		      </div>
 
 		      <div class="modal-body">
-		      		<form data-toggle="validator" action="api/update.php" method="put">
+		      		<form action="api/update.php" method="put">
 		      			<input type="hidden" name="id" class="edit-id">
 
 		      			<div class="form-group">

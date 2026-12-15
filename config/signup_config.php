@@ -5,10 +5,10 @@
  */
 
 // Default user settings
-define('DEFAULT_PROFILE_PICTURE', 'images/default-avatar.svg');
+define('DEFAULT_PROFILE_PICTURE', 'images/default-avatar.png');
 define('DEFAULT_USER_TYPE', 'user');
 define('DEFAULT_BLOCKED_STATUS', 'N');
-define('DEFAULT_VERIFIED_STATUS', 'N');
+define('DEFAULT_VERIFIED_STATUS', 1);
 
 // Password requirements
 define('MIN_PASSWORD_LENGTH', 8);

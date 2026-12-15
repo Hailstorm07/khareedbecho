@@ -1,0 +1,15 @@
+# images/ receives user-uploaded ad images (adspost.php). Never execute
+# scripts from here: deny web access to script-like files outright.
+# Image files themselves are unaffected. Guarded so it works on both
+# Apache 2.4 (mod_authz_core) and older setups without causing a 500.
+# Copy this file into uploads/ too if that directory is created on the
+# server (profile picture uploads).
+<FilesMatch "\.(php[0-9]?|phtml|phar|cgi|pl|asp|aspx|jsp|shtml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

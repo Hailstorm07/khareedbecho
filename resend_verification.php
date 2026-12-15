@@ -32,11 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'message' => 'Invalid form submission. Please try again.'
         ];
     } else {
-        // Get user ID from form
-        $user_id = isset($_POST['user_id']) ? intval($_POST['user_id']) : 0;
-        
-        // Process the resend
-        $result = resendVerificationEmail($user_id);
+        // The user id comes from the session only. Trusting a posted
+        // user_id would let anyone trigger verification mail (and token
+        // rotation) for arbitrary accounts.
+        $result = $user_id ? resendVerificationEmail((int)$user_id)
+                           : ['success' => false, 'message' => 'Please log in to continue.'];
     }
 }
 
@@ -50,7 +50,7 @@ if (empty($user_id)) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Resend Verification Email - Khareed Becho</title>
+    <title>Resend Verification Email - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <style>
         .verification-container {
@@ -111,7 +111,7 @@ if (empty($user_id)) {
     <div class="container py-5">
         <div class="verification-container">
             <div class="verification-logo">
-                <img src="images/logo.png" alt="Khareed Becho Logo">
+                <img src="images/logo.svg" alt="KhareedBecho Logo">
             </div>
             
             <h2 class="verification-title">Email Verification</h2>
@@ -133,7 +133,6 @@ if (empty($user_id)) {
                     
                     <form action="" method="post">
                         <?php echo csrf_token_field('resend_verification_form'); ?>
-                        <input type="hidden" name="user_id" value="<?php echo intval($user_id); ?>">
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-paper-plane me-2"></i> Try Again
@@ -151,7 +150,6 @@ if (empty($user_id)) {
                 
                 <form action="" method="post">
                     <?php echo csrf_token_field('resend_verification_form'); ?>
-                    <input type="hidden" name="user_id" value="<?php echo intval($user_id); ?>">
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-paper-plane me-2"></i> Send Verification Email

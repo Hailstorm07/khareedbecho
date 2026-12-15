@@ -44,8 +44,11 @@ function createAdmin($firstname, $lastname, $username, $email, $password, $group
 function updateAdmin($id, $data) {
     $db = getDB();
     
+    if (isset($data['password']) && $data['password'] === '') {
+        unset($data['password']);
+    }
     // If password is being updated, hash it
-    if (isset($data['password'])) {
+    if (isset($data['password']) && $data['password'] !== '') {
         $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
     }
     
@@ -148,7 +151,7 @@ function getAllAdmins() {
 function verifyAdminLogin($username, $password) {
     $db = getDB();
     
-    $sql = "SELECT * FROM admin WHERE username = ?";
+    $sql = "SELECT id, firstname, lastname, username, email, password, `group` FROM admin WHERE username = ?";
     $stmt = $db->executeQuery($sql, "s", [$username]);
     
     if ($stmt) {

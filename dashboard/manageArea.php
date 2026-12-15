@@ -1,5 +1,5 @@
 <?php
-
+require_once "../function/admin_auth.php"; // Security check
 include("admin-header.php");?>
 
 
@@ -64,11 +64,11 @@ function manageRow(data) {
 	var	rows = '';
 	$.each( data, function( key, value ) {
 	  	rows = rows + '<tr>';
-		//rows = rows + '<td>'+value.id+'</td>';
-	  	rows = rows + '<td>'+value.id+'</td>';
-        rows = rows + '<td>'+value.areaname+'</td>';
+		//rows = rows + '<td>'+kbEsc(value.id)+'</td>';
+	  	rows = rows + '<td>'+kbEsc(value.id)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.areaname)+'</td>';
 	   	rows = rows + '<td data-id="'+value.id+'">';
-        rows = rows + '<button data-toggle="modal" data-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
+        rows = rows + '<button data-bs-toggle="modal" data-bs-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
         rows = rows + '<button class="btn btn-danger remove-item">Delete</button>';
         rows = rows + '</td>';
 	  	rows = rows + '</tr>';
@@ -93,7 +93,7 @@ $(".crud-submit").click(function(e){
         }).done(function(data){
             $("#create-item").find("input[name='areaname']").val('');
             getPageData();
-            $(".modal").modal('hide');
+            kbHideModals();
             toastr.success('Admin Created Successfully.', 'Success Alert', {timeOut: 5000});
         });
     }else{
@@ -152,7 +152,7 @@ $(".crud-submit-edit").click(function(e){
             data:{areaname:areaname,id:id}
         }).done(function(data){
             getPageData();
-            $(".modal").modal('hide');
+            kbHideModals();
             toastr.success('Area Updated Successfully.', 'Success Alert', {timeOut: 5000});
         });
         }else{
@@ -161,7 +161,7 @@ $(".crud-submit-edit").click(function(e){
 });
 });
 	</script>
-    <link href="css/toastr.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
     
 	
     <style type="text/css">
@@ -180,7 +180,7 @@ $(".crud-submit-edit").click(function(e){
 		            <h2>See All Admin</h2>
 		        </div>
 		        <div class="pull-right">
-				<button type="button" class="btn btn-success" data-toggle="modal" data-target="#create-item">
+				<button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#create-item">
 					  Create Admin
 				</button>
 		        </div>
@@ -211,12 +211,12 @@ $(".crud-submit-edit").click(function(e){
 		  <div class="modal-dialog" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
 		        <h4 class="modal-title" id="myModalLabel">Create Admin</h4>
 		      </div>
 
 		      <div class="modal-body">
-		      		<form data-toggle="validator" action-data="api/createArea.php" method="POST">
+		      		<form action-data="api/createArea.php" method="POST">
 
 		      			<div class="form-group">
 							<label class="control-label" for="areaname">Area Name: </label>
@@ -242,12 +242,12 @@ $(".crud-submit-edit").click(function(e){
 		  <div class="modal-dialog" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
 		        <h4 class="modal-title" id="myModalLabel">Edit Admin</h4>
 		      </div>
 
 		      <div class="modal-body">
-		      		<form data-toggle="validator" action="api/updateArea.php" method="put">
+		      		<form action="api/updateArea.php" method="put">
 		      			<input type="hidden" name="id" class="edit-id">
 
 		      			<div class="form-group">

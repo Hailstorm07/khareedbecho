@@ -1,4 +1,4 @@
-/* Custom styles for the ad posting page */
+/* Custom styles for the ad posting page (brand purple) */
 
 .ad-posting-form {
     padding: 20px 0;
@@ -9,38 +9,67 @@
 }
 
 .ad-posting-form .form-control {
-    border-radius: 4px;
-    border: 1px solid #ced4da;
-    padding: 10px 15px;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--border, #d9d4e8);
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+    color: var(--text, #212121);
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
+.ad-posting-form .form-control::placeholder {
+    color: var(--muted, #595959);
+    opacity: 1;
+}
+
 .ad-posting-form .form-control:focus {
-    border-color: #50128e;
-    box-shadow: 0 0 0 0.2rem rgba(80, 18, 142, 0.25);
+    border-color: var(--primary, #5000c9);
+    box-shadow: 0 0 0 0.2rem rgba(80, 0, 201, 0.22);
+    outline: none;
 }
 
 .ad-posting-form .text-primary {
-    color: #50128e !important;
+    color: var(--primary, #5000c9) !important;
 }
 
 .ad-posting-form .btn-primary {
-    background-color: #50128e;
-    border-color: #50128e;
+    background-color: var(--primary, #5000c9);
+    border-color: var(--primary, #5000c9);
+    color: #ffffff;
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    font-weight: 600;
+    border-radius: var(--radius, 8px);
 }
 
-.ad-posting-form .btn-primary:hover {
-    background-color: #3c0e6b;
-    border-color: #3c0e6b;
+.ad-posting-form .btn-primary:hover, .ad-posting-form .btn-primary:focus {
+    background-color: var(--primary-dark, #3700b3);
+    border-color: var(--primary-dark, #3700b3);
+    color: #ffffff;
 }
 
-.ad-posting-form .btn-outline-secondary:hover {
-    background-color: #6c757d;
+.ad-posting-form .btn-outline-secondary {
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    font-weight: 600;
+    border-radius: var(--radius, 8px);
+}
+
+.ad-posting-form .btn-outline-secondary:hover,
+.ad-posting-form .btn-outline-secondary:focus {
+    background-color: var(--muted, #595959);
+    border-color: var(--muted, #595959);
     color: #fff;
 }
 
+.ad-posting-form :focus-visible {
+    outline: 3px solid var(--primary, #5000c9);
+    outline-offset: 2px;
+}
+
 .card-header.bg-primary {
-    background-color: #50128e !important;
+    background-color: var(--primary, #5000c9) !important;
+    color: #ffffff;
 }
 
 .fade-in {
@@ -53,8 +82,9 @@
 }
 
 .alert-info {
-    background-color: #e8f4fd;
-    border-color: #bee5eb;
+    background-color: var(--primary-tint, #efe6ff);
+    border-color: var(--primary-light, #9e67e0);
+    color: var(--primary-dark, #3700b3);
 }
 
 .alert-success {
@@ -72,12 +102,17 @@
     .form-group.row {
         margin-bottom: 1rem;
     }
-    
+
     .offset-md-3 {
         margin-left: 0;
     }
-    
+
     .col-form-label {
         padding-bottom: 0;
+    }
+
+    .ad-posting-form .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
     }
 }

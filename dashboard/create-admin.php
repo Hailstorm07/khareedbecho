@@ -1,14 +1,5 @@
 <?php
-// Start session if not already started
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-// Check if user is logged in
-if (!isset($_SESSION['username'])) {
-    header("Location: ../admin/index.php");
-    exit;
-}
+require_once "../function/admin_auth.php"; // Security check
 
 require('admin-header.php');
 require_once '../function/admin.php';
@@ -100,28 +91,28 @@ $admin_groups = [
                                 <div class="form-group">
                                     <label class="control-label col-sm-2" for="firstname">First Name:</label>
                                     <div class="col-sm-10">
-                                        <input type="text" class="form-control" id="firstname" name="firstname" value="<?php echo isset($firstname) ? htmlspecialchars($firstname) : ''; ?>" required>
+                                        <input type="text" class="form-control" id="firstname" name="firstname" value="<?php echo isset($firstname) ? htmlspecialchars($firstname, ENT_QUOTES, 'UTF-8') : ''; ?>" required>
                                     </div>
                                 </div>
                                 
                                 <div class="form-group">
                                     <label class="control-label col-sm-2" for="lastname">Last Name:</label>
                                     <div class="col-sm-10">
-                                        <input type="text" class="form-control" id="lastname" name="lastname" value="<?php echo isset($lastname) ? htmlspecialchars($lastname) : ''; ?>" required>
+                                        <input type="text" class="form-control" id="lastname" name="lastname" value="<?php echo isset($lastname) ? htmlspecialchars($lastname, ENT_QUOTES, 'UTF-8') : ''; ?>" required>
                                     </div>
                                 </div>
                                 
                                 <div class="form-group">
                                     <label class="control-label col-sm-2" for="username">Username:</label>
                                     <div class="col-sm-10">
-                                        <input type="text" class="form-control" id="username" name="username" value="<?php echo isset($username) ? htmlspecialchars($username) : ''; ?>" required>
+                                        <input type="text" class="form-control" id="username" name="username" value="<?php echo isset($username) ? htmlspecialchars($username, ENT_QUOTES, 'UTF-8') : ''; ?>" required>
                                     </div>
                                 </div>
                                 
                                 <div class="form-group">
                                     <label class="control-label col-sm-2" for="email">Email:</label>
                                     <div class="col-sm-10">
-                                        <input type="email" class="form-control" id="email" name="email" value="<?php echo isset($email) ? htmlspecialchars($email) : ''; ?>" required>
+                                        <input type="email" class="form-control" id="email" name="email" value="<?php echo isset($email) ? htmlspecialchars($email, ENT_QUOTES, 'UTF-8') : ''; ?>" required>
                                     </div>
                                 </div>
                                 
@@ -146,7 +137,7 @@ $admin_groups = [
                                             <option value="">Select Group</option>
                                             <?php foreach ($admin_groups as $id => $name): ?>
                                                 <option value="<?php echo $id; ?>" <?php echo (isset($group) && $group == $id) ? 'selected' : ''; ?>>
-                                                    <?php echo htmlspecialchars($name); ?>
+                                                    <?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>

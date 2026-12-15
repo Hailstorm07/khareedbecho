@@ -1,32 +1,40 @@
 /**
  * KhareedBecho Logo Styling
+ * Brand colours alias css/modern.css variables. This file loads AFTER
+ * modern.css (template/head.php), so it must not reintroduce blue.
  */
 
-.logo-img {
-  max-height: 40px;
+:root {
+  --kb-primary: var(--primary, #5000c9);
+  --kb-primary-dark: var(--primary-dark, #3700b3);
+  --kb-secondary: var(--primary-light, #9e67e0);
+  --kb-gradient: linear-gradient(135deg, var(--kb-primary), var(--kb-primary-dark));
+}
+
+/* Header logo: readable, never oversized */
+.logo-img, .header-logo, .navbar-brand img {
+  height: 44px;
+  max-height: 44px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
   transition: transform 0.3s ease;
 }
 
-.logo-img:hover {
+.logo-img:hover, .header-logo:hover {
   transform: scale(1.05);
 }
 
-/* Custom branding colors */
-:root {
-  --kb-primary: #4A6FFF;
-  --kb-secondary: #9543FF;
-  --kb-gradient: linear-gradient(135deg, var(--kb-primary), var(--kb-secondary));
-}
-
-/* Apply the branding colors to various elements */
 .btn-primary {
   background-color: var(--kb-primary);
   border-color: var(--kb-primary);
+  color: #ffffff;
 }
 
 .btn-primary:hover, .btn-primary:focus {
-  background-color: #3A5FEF;
-  border-color: #3A5FEF;
+  background-color: var(--kb-primary-dark);
+  border-color: var(--kb-primary-dark);
+  color: #ffffff;
 }
 
 .text-primary {
@@ -46,11 +54,27 @@
   display: inline-block;
 }
 
-/* Logo in footer */
-.footer-logo {
-  max-width: 150px;
-  margin-bottom: 1rem;
+/* Footer logo: constrained height (was max-width only, so the SVG
+   rendered enormous and overflowed below the footer). Covers the
+   <img class="footer-logo"> markup plus wrapper variants. */
+footer img, .footer img, .app-footer img,
+footer .footer-logo, .footer .footer-logo, .app-footer .footer-logo,
+img.footer-logo, .footer-logo img, .app-footer-logo, img.app-footer-logo {
+  max-height: 48px;
+  height: auto;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
   display: inline-block;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .logo-img, .header-logo, .navbar-brand img {
+    height: 36px;
+    max-height: 36px;
+    max-width: 160px;
+  }
 }
 
 /* Animated logo for loading screens */
@@ -62,4 +86,6 @@
 
 .animated-logo {
   animation: logo-pulse 2s infinite ease-in-out;
-} 
+  max-height: 64px;
+  width: auto;
+}

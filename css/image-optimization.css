@@ -45,7 +45,9 @@
   transition: opacity 0.3s ease;
 }
 
-[style*="padding-top"] {
-  height: 0;
-  overflow: hidden;
+/* Removed: a blanket [style*="padding-top"] { height: 0 } rule collapsed
+   any element with inline padding-top (incl. aspect-ratio image wrappers).
+   Product-card images now use aspect-ratio in css/modern.css. */
+.product-card img, .card-img-top {
+  object-fit: cover;
 }

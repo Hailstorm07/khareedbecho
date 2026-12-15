@@ -2,153 +2,179 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+require_once __DIR__ . '/function/connection.php';
+
+if (!function_exists('kb_e')) {
+    function kb_e($value) {
+        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+    }
+}
+if (!function_exists('kb_image_src')) {
+    function kb_image_src($image) {
+        $image = trim((string) ($image ?? ''));
+        if ($image === '') {
+            return 'images/placeholder.svg';
+        }
+        if (preg_match('#^https?://#i', $image) || strpos($image, 'images/') === 0 || strpos($image, '/') === 0) {
+            return $image;
+        }
+        return 'images/' . $image;
+    }
+}
+if (!function_exists('kb_product_card')) {
+    function kb_product_card($row) {
+        $id = (int) $row['id'];
+        $title = (string) ($row['title'] ?? 'Untitled');
+        $description = trim((string) ($row['description'] ?? ''));
+        if (strlen($description) > 120) {
+            $description = substr($description, 0, 117) . '...';
+        }
+        $price = number_format((float) ($row['price'] ?? 0));
+        $meta = [];
+        if (!empty($row['categoryname'])) {
+            $meta[] = (string) $row['categoryname'];
+        }
+        if (!empty($row['adddate']) && strtotime((string) $row['adddate']) !== false) {
+            $meta[] = date('j M Y', strtotime((string) $row['adddate']));
+        }
+        if (!empty($row['condition'])) {
+            $meta[] = 'Condition: ' . ucfirst((string) $row['condition']);
+        }
+        ?>
+        <article class="card product-card h-100 shadow-sm">
+            <a href="itemDetails.php?details=<?php echo $id; ?>" aria-label="View details for <?php echo kb_e($title); ?>">
+                <img src="<?php echo kb_e(kb_image_src($row['image'] ?? '')); ?>" class="card-img-top product-card-img" alt="<?php echo kb_e($title); ?>" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg';">
+            </a>
+            <div class="card-body d-flex flex-column">
+                <h3 class="card-title h5"><a class="text-decoration-none" href="itemDetails.php?details=<?php echo $id; ?>"><?php echo kb_e($title); ?></a></h3>
+                <?php if ($description !== '') { ?>
+                    <p class="card-text text-muted small"><?php echo kb_e($description); ?></p>
+                <?php } ?>
+                <p class="fw-bold text-primary mb-2">&#8377;<?php echo kb_e($price); ?></p>
+                <?php if (!empty($meta)) { ?>
+                    <p class="text-muted small mt-auto mb-3"><?php echo kb_e(implode(' · ', $meta)); ?></p>
+                <?php } ?>
+                <a href="itemDetails.php?details=<?php echo $id; ?>" class="btn btn-primary btn-sm align-self-start mt-auto">View Details</a>
+            </div>
+        </article>
+        <?php
+    }
+}
+
+// Accept the GET form (name=...); fall back to the old POST field names
+// so any stale form still works.
+$searchTerm = '';
+if (isset($_GET['name'])) {
+    $searchTerm = trim((string) $_GET['name']);
+} elseif (isset($_GET['q'])) {
+    $searchTerm = trim((string) $_GET['q']);
+} elseif (isset($_POST['name'])) {
+    $searchTerm = trim((string) $_POST['name']);
+}
+
+$products = [];
+$dbError = false;
+$searched = $searchTerm !== '';
+
+if ($searched) {
+    try {
+        // Escape LIKE wildcards so % and _ in the term match literally.
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $searchTerm);
+        $pattern = '%' . $escaped . '%';
+        // No expiredate filter: seed ads date from 2015.
+        $stmt = $con->prepare(
+            "SELECT p.*, c.categoryname FROM product p
+             LEFT JOIN category c ON c.id = p.categoryid
+             LEFT JOIN subcategory s ON s.id = p.subcategoryid
+             WHERE p.approve = 1
+               AND (p.title LIKE ? ESCAPE '\\\\'
+                    OR p.description LIKE ? ESCAPE '\\\\'
+                    OR c.categoryname LIKE ? ESCAPE '\\\\'
+                    OR s.subcategoryname LIKE ? ESCAPE '\\\\')
+             ORDER BY p.adddate DESC, p.id DESC
+             LIMIT 60"
+        );
+        $stmt->bind_param('ssss', $pattern, $pattern, $pattern, $pattern);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $products[] = $row;
+            }
+        }
+        $stmt->close();
+    } catch (Throwable $e) {
+        $dbError = true;
+        $products = [];
+    }
+}
+
+$activeCategoryId = -1;
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Search Results - Khareed Becho</title>
+    <title><?php echo $searched ? 'Search: ' . kb_e($searchTerm) . ' - KhareedBecho' : 'Search - KhareedBecho'; ?></title>
     <?php include("template/head.php"); ?>
 </head>
-
 <body>
-
-<?php 
-    include ("function/area.php");
-    include ("include/header.php");
-    include ("include/bannar.php");
-    include ("function/connection.php");
-    include ("function/function.php");
+<?php
+include("include/header.php");
+include("include/bannar.php");
 ?>
-
-<!-- Enhanced Search Area -->
-<div class="container-fluid mt-4">
+<div class="container mt-4">
     <div class="row justify-content-center">
-        <div class="col-md-10 text-center">
-            <form method="POST" class="d-flex flex-wrap justify-content-center align-items-center gap-2 bg-white p-3 rounded shadow-sm" role="search" aria-label="Product search">
-                <input type="text" name="name" class="form-control" style="max-width: 500px; font-size:1.1rem; border-radius:6px;" placeholder="Search by product name or category" aria-label="Search by product name or category" autocomplete="off">
-                <button type="submit" name="submit" class="btn btn-primary px-4" style="background:#5000c9; border:none; font-weight:600;">Search All Categories</button>
+        <div class="col-md-10">
+            <form action="searchresult.php" method="get" class="d-flex flex-wrap justify-content-center align-items-center gap-2 bg-white p-3 rounded shadow-sm" role="search" aria-label="Product search">
+                <label class="visually-hidden" for="kb-search-input">Search by product name or category</label>
+                <input type="search" id="kb-search-input" name="name" class="form-control" style="max-width: 500px;" placeholder="Search by product name or category" aria-label="Search by product name or category" autocomplete="off" value="<?php echo kb_e($searchTerm); ?>">
+                <button type="submit" class="btn btn-primary px-4" aria-label="Search all categories">Search All Categories</button>
             </form>
         </div>
     </div>
 </div>
 
-<div class="container-fluid mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-3 mb-4">
-            <?php include ("include/sidebar.php"); ?>
+<div class="container mt-4">
+    <div class="row g-4">
+        <div class="col-12 col-md-3">
+            <?php include("include/sidebar.php"); ?>
         </div>
-        <div class="col-md-7">
-            <div class="search-results-wrapper bg-white rounded shadow-sm p-4 mb-4">
-                <?php
-                if(isset($_POST['submit'])){
-                    $name = trim($_POST['name']);
-                    if(empty($name)){
-                        echo '<div class="alert alert-warning" role="alert">Please enter a search term.</div>';
-                    } else {
-                        $sele = "SELECT * FROM product WHERE title LIKE '%".$con->real_escape_string($name)."%' OR description LIKE '%".$con->real_escape_string($name)."%'";
-                        $result = $con->query($sele);
-                        if($result && $result->num_rows > 0){
-                            $resultCount = $result->num_rows;
-                            echo "<div class='mb-3 text-muted'><i class='fa fa-search me-2'></i>Found <strong>$resultCount</strong> " . ($resultCount == 1 ? "product" : "products") . " matching '<strong>" . htmlspecialchars($name) . "</strong>'</div>";
-                            echo "<ul class='list-group mb-4 mx-auto' style='max-width: 800px;'>";
-                            while($row = $result->fetch_array(MYSQLI_ASSOC)){
-                                $title = htmlspecialchars($row['title']);
-                                $desc = htmlspecialchars($row['description']);
-                                $desc = strlen($desc) > 80 ? substr($desc,0,77).'...' : $desc;
-                                $img = !empty($row['image']) ? 'images/'.htmlspecialchars($row['image']) : 'images/placeholder.svg';
-                                echo "<li class='list-group-item d-flex align-items-center gap-3 py-3'>";
-                                echo "<img src='$img' alt='$title' style='width:64px;height:64px;object-fit:cover;border-radius:8px;'>";
-                                echo "<div class='flex-grow-1'>";
-                                echo "<div class='fw-bold' style='color:#5000c9;font-size:1.08rem;'>$title</div>";
-                                echo "<div class='text-muted small'>$desc</div>";
-                                echo "</div>";
-                                echo "<div class='text-end'>";
-                                echo "<span class='fw-bold d-block mb-2' style='color:#333;font-size:1.08rem;'>₹".htmlspecialchars($row['price'])."</span>";
-                                echo "<a href='itemDetails.php?details=".$row['id']."' class='btn btn-outline-primary btn-sm' style='border-color:#5000c9;color:#5000c9;font-weight:600;'>Details</a>";
-                                echo "</div>";
-                                echo "</li>";
-                            }
-                            echo "</ul>";
-                        } else {
-                            echo '<div class="alert alert-info" role="alert">
-                                <i class="fa fa-info-circle me-2"></i>No products found matching <strong>"' . htmlspecialchars($name) . '"</strong>
-                                <div class="mt-2 small">Try using different keywords or check for spelling errors.</div>
-                            </div>';
-                        }
-                    }
-                } else {
-                    echo '<div class="alert alert-secondary" role="alert">
-                        <i class="fa fa-search me-2"></i>Start your search by entering a product name or category above.
-                        <div class="mt-2 small">You can search for products by name, description, or category.</div>
-                    </div>';
-                }
-                ?>
-            </div>
+        <div class="col-12 col-md-9">
+            <?php if (!$searched) { ?>
+                <div class="empty-state text-center py-5">
+                    <h1 class="h4">Search KhareedBecho</h1>
+                    <p class="text-muted">Enter a product name or category above, or browse everything.</p>
+                    <a href="catWiseItems.php" class="btn btn-primary me-2">Browse All Ads</a>
+                    <a href="adspost.php" class="btn btn-warning">Post Your Ad</a>
+                </div>
+            <?php } elseif ($dbError) { ?>
+                <div class="empty-state text-center py-5">
+                    <h1 class="h4">Search is unavailable right now</h1>
+                    <p class="text-muted">Something went wrong on our side. Please try again in a little while.</p>
+                    <a href="catWiseItems.php" class="btn btn-primary me-2">Browse All Ads</a>
+                    <a href="adspost.php" class="btn btn-warning">Post Your Ad</a>
+                </div>
+            <?php } elseif (empty($products)) { ?>
+                <div class="empty-state text-center py-5">
+                    <h1 class="h4">No products found for &ldquo;<?php echo kb_e($searchTerm); ?>&rdquo;</h1>
+                    <p class="text-muted">Try different keywords, check the spelling, or browse all ads.</p>
+                    <a href="catWiseItems.php" class="btn btn-primary me-2">Browse All Ads</a>
+                    <a href="adspost.php" class="btn btn-warning">Post Your Ad</a>
+                </div>
+            <?php } else { ?>
+                <h1 class="h4 mb-3">Found <?php echo count($products); ?> <?php echo count($products) === 1 ? 'product' : 'products'; ?> matching &ldquo;<?php echo kb_e($searchTerm); ?>&rdquo;</h1>
+                <div class="row g-4">
+                    <?php foreach ($products as $product) { ?>
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <?php kb_product_card($product); ?>
+                        </div>
+                    <?php } ?>
+                </div>
+            <?php } ?>
         </div>
     </div>
 </div>
-
-<style>
-    /* Card styling and hover effects */
-    .product-card {
-        transition: all 0.3s ease;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-    .product-card:focus-within, .product-card:hover { 
-        box-shadow: 0 8px 28px rgba(80,0,201,0.18) !important; 
-        transform: translateY(-5px);
-    }
-    
-    /* Button styling and hover effects */
-    .btn-outline-primary {
-        transition: all 0.25s ease;
-        border-radius: 6px;
-        padding: 0.4rem 1rem;
-    }
-    .btn-outline-primary:focus, .btn-outline-primary:hover { 
-        background:#5000c9 !important; 
-        color:#fff !important; 
-        border-color:#5000c9 !important; 
-        transform: scale(1.05);
-    }
-    
-    /* Card content styling */
-    .card-img-top {
-        transition: all 0.5s ease;
-    }
-    .product-card:hover .card-img-top {
-        transform: scale(1.03);
-    }
-    
-    .footer {
-        margin-bottom: 0 !important;
-        padding-bottom: 0 !important;
-        margin-top: auto !important;
-    }
-    html, body {
-        min-height: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-    }
-    body > .container-fluid:last-of-type {
-        flex: 1 0 auto;
-    }
-    
-    @media (max-width: 767px) {
-        .search-results-wrapper { padding: 1rem !important; }
-        .card-img-top { height: 140px !important; }
-        .row.g-4 { gap: 1rem !important; }
-    }
-    @media (max-width: 575px) {
-        .search-results-wrapper { padding: 0.5rem !important; }
-        .card-title { font-size: 1rem !important; }
-        .card-text { font-size: 0.9rem !important; min-height: 40px !important; }
-        .btn-outline-primary { font-size: 0.85rem; }
-    }
-</style>
-
+<?php include("include/footer.php"); ?>
 <?php include("template/scripts.php"); ?>
+</body>
+</html>

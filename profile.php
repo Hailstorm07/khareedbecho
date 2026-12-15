@@ -2,6 +2,34 @@
 session_start();
 require "function/connection.php";
 require "function/library.php";
+require "function/security.php";
+require_once "function/profile_upload.php";
+
+/**
+ * Resolve a stored image value to a displayable path.
+ * Handles full URLs, paths like images/x.jpg or uploads/profiles/x.jpg,
+ * and bare filenames (prefixed with $bareDir).
+ */
+function kb_resolve_image_url($value, $fallback, $bareDir = 'images/') {
+    $value = is_string($value) ? trim($value) : '';
+    if ($value === '') {
+        return $fallback;
+    }
+    if (basename($value) === 'default-avatar.svg') {
+        return 'images/default-avatar.png';
+    }
+    if (preg_match('#^https?://#i', $value)) {
+        return $value;
+    }
+    $value = ltrim(str_replace('\\', '/', $value), '/');
+    if (strpos($value, './') === 0) {
+        $value = substr($value, 2);
+    }
+    if (strpos($value, '/') !== false) {
+        return $value;
+    }
+    return $bareDir . $value;
+}
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
@@ -14,65 +42,55 @@ $stmt->bind_param("i", $userId);
 $stmt->execute();
 $result = $stmt->get_result();
 $user = $result->fetch_assoc();
+$stmt->close();
+
+if (!$user) {
+    unset($_SESSION['user_id']);
+    header("Location: login.php");
+    exit();
+}
 
 $formErrors = [];
 $successMessage = "";
 
-// Handle profile picture upload
-if (isset($_POST['update_profile_picture'])) {
-    // Check if file was uploaded without errors
-    if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] == 0) {
-        $allowed = ['jpg', 'jpeg', 'png', 'gif'];
-        $filename = $_FILES['profile_picture']['name'];
-        $filesize = $_FILES['profile_picture']['size'];
-        $filetype = $_FILES['profile_picture']['type'];
-        
-        // Get file extension
-        $ext = pathinfo($filename, PATHINFO_EXTENSION);
-        
-        // Verify file extension
-        if (!in_array(strtolower($ext), $allowed)) {
-            $formErrors['profile_picture'] = "Error: Please select a valid file format (JPG, JPEG, PNG, GIF).";
-        }
-        
-        // Verify file size - 5MB maximum
-        if ($filesize > 5 * 1024 * 1024) {
-            $formErrors['profile_picture'] = "Error: File size must be less than 5MB.";
-        }
-        
-        // If no errors, proceed with upload
-        if (empty($formErrors['profile_picture'])) {
-            // Create uploads directory if it doesn't exist
-            $upload_dir = 'uploads/profile_pictures/';
-            if (!file_exists($upload_dir)) {
-                mkdir($upload_dir, 0777, true);
-            }
-            
-            // Create unique filename
-            $new_filename = 'profile_' . $userId . '_' . time() . '.' . $ext;
-            $upload_path = $upload_dir . $new_filename;
-            
-            // Move the file
-            if (move_uploaded_file($_FILES['profile_picture']['tmp_name'], $upload_path)) {
-                // Update database with new profile picture path
-                $stmt = $con->prepare("UPDATE users SET profile_picture = ? WHERE id = ?");
-                $stmt->bind_param("si", $upload_path, $userId);
-                $result = $stmt->execute();
-                
-                if ($result) {
-                    $successMessage = "Profile picture updated successfully!";
-                    
-                    // Refresh user data
-                    $stmt = $con->prepare("SELECT * FROM users WHERE id = ?");
-                    $stmt->bind_param("i", $userId);
-                    $stmt->execute();
-                    $result = $stmt->get_result();
-                    $user = $result->fetch_assoc();
-                } else {
-                    $formErrors['profile_picture'] = "Error updating profile picture in database: " . $con->error;
+// CSRF: every state-changing form on this page carries the same
+// 'profile_form' token (generated below, after POST handling, so the
+// token submitted from the previous render is the one checked here).
+$profileCsrfOk = true;
+if (isset($_POST['update_profile_picture']) || isset($_POST['update_profile'])) {
+    $profileCsrfOk = check_csrf_token('profile_form');
+    if (!$profileCsrfOk) {
+        $formErrors['general'] = "Invalid form submission. Please try again.";
+    }
+}
+
+// Handle profile picture upload (finfo MIME + getimagesize validation,
+// random filename, extension from validated MIME, 5MB limit).
+if ($profileCsrfOk && isset($_POST['update_profile_picture'])) {
+    if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadResult = handleProfilePictureUpload($_FILES['profile_picture'], 5 * 1024 * 1024);
+        if (!$uploadResult['success']) {
+            $formErrors['profile_picture'] = $uploadResult['error'];
+        } else {
+            $oldPicture = $user['profile_picture'] ?? '';
+            $stmt = $con->prepare("UPDATE users SET profile_picture = ? WHERE id = ?");
+            $stmt->bind_param("si", $uploadResult['path'], $userId);
+            if ($stmt->execute()) {
+                $successMessage = "Profile picture updated successfully!";
+                if ($oldPicture !== $uploadResult['path']) {
+                    deleteProfilePicture($oldPicture);
                 }
+                $stmt->close();
+                $stmt = $con->prepare("SELECT * FROM users WHERE id = ?");
+                $stmt->bind_param("i", $userId);
+                $stmt->execute();
+                $user = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
             } else {
-                $formErrors['profile_picture'] = "Error uploading file. Please try again.";
+                error_log("Profile picture DB update failed: " . $stmt->error);
+                deleteProfilePicture($uploadResult['path']);
+                $formErrors['profile_picture'] = "Error updating profile picture. Please try again.";
+                $stmt->close();
             }
         }
     } else {
@@ -80,18 +98,20 @@ if (isset($_POST['update_profile_picture'])) {
     }
 }
 
-if (isset($_POST['update_profile'])) {
+if ($profileCsrfOk && isset($_POST['update_profile'])) {
     // Get form data
-    $fullname = trim($_POST['fullname']);
-    $email = trim($_POST['email']);
-    $phone = trim($_POST['phone']);
-    $currentPassword = $_POST['current_password'] ?? '';
-    $newPassword = $_POST['new_password'] ?? '';
-    $confirmPassword = $_POST['confirm_password'] ?? '';
+    $fullname = is_string($_POST['fullname'] ?? null) ? trim($_POST['fullname']) : '';
+    $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    $phone = is_string($_POST['phone'] ?? null) ? trim($_POST['phone']) : '';
+    $currentPassword = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
+    $newPassword = is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '';
+    $confirmPassword = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
     
     // Validate inputs
     if (empty($fullname)) {
         $formErrors['fullname'] = "Full name is required";
+    } elseif (mb_strlen($fullname) > 40) {
+        $formErrors['fullname'] = "Full name must be 40 characters or fewer";
     }
     
     if (empty($email)) {
@@ -110,6 +130,8 @@ if (isset($_POST['update_profile'])) {
     }
     if (empty($phone)) {
         $formErrors['phone'] = "Phone number is required";
+    } elseif (mb_strlen($phone) > 15 || !preg_match('/^[0-9+\-\s()]+$/', $phone)) {
+        $formErrors['phone'] = "Please enter a valid phone number";
     }
     
     // Password change validation (only if user is trying to change password)
@@ -122,8 +144,8 @@ if (isset($_POST['update_profile'])) {
         
         if (empty($newPassword)) {
             $formErrors['new_password'] = "New password is required";
-        } elseif (strlen($newPassword) < 6) {
-            $formErrors['new_password'] = "Password must be at least 6 characters";
+            } elseif (strlen($newPassword) < 8) {
+                $formErrors['new_password'] = "Password must be at least 8 characters";
         }
         
         if ($newPassword !== $confirmPassword) {
@@ -166,22 +188,25 @@ if (isset($_POST['update_profile'])) {
             $result = $stmt->get_result();
             $user = $result->fetch_assoc();
         } else {
-            $formErrors['general'] = "Error updating profile: " . $con->error;
+            error_log("Profile update failed: " . $stmt->error);
+            $formErrors['general'] = "Error updating profile. Please try again.";
         }
     }
 }
 
-// Verification request code removed
+// Fresh tokens for the forms rendered below. One shared token per form
+// name: csrf_token_field() would regenerate (and invalidate) on each call,
+// so the same value is embedded in every profile / mark-as-sold form.
+$profileCsrfToken = generate_csrf_token('profile_form');
+$markSoldCsrfToken = generate_csrf_token('mark_sold');
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>My Profile - Khareed Becho</title>
+    <title>My Profile - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <link rel="stylesheet" href="assets/css/profile.css">
-    <!-- Ensure Bootstrap JS is available -->
-    <script src="js/bootstrap.bundle.min.js"></script>
     <style>
         .profile-avatar {
             width: 150px;
@@ -204,7 +229,7 @@ if (isset($_POST['update_profile'])) {
             position: absolute;
             right: 10px;
             bottom: 5px;
-            background: #007bff;
+            background: #5000c9;
             width: 35px;
             height: 35px;
             border-radius: 50%;
@@ -218,7 +243,7 @@ if (isset($_POST['update_profile'])) {
             z-index: 3;
         }
         .profile-picture-edit:hover {
-            background: #0069d9;
+            background: #3d009e;
             transform: scale(1.1);
         }
         #profile-picture-upload {
@@ -242,7 +267,7 @@ if (isset($_POST['update_profile'])) {
         }
         
         .nav-pills .nav-link.active {
-            background-color: #007bff;
+            background-color: #5000c9;
         }
     </style>
 </head>
@@ -256,7 +281,7 @@ if (isset($_POST['update_profile'])) {
                 <div class="card profile-sidebar mb-4">
                     <div class="card-body text-center">
                         <div class="profile-picture-container">
-                            <img src="<?php echo !empty($user['profile_picture']) ? htmlspecialchars($user['profile_picture']) : 'images/default-avatar.png'; ?>" 
+                            <img src="<?php echo htmlspecialchars(kb_resolve_image_url($user['profile_picture'] ?? '', 'images/default-avatar.png', 'uploads/profiles/'), ENT_QUOTES, 'UTF-8'); ?>" 
                                 alt="Profile Picture" class="profile-avatar mb-3" id="profile-preview">
                             <label for="profile-picture-upload" class="profile-picture-edit" title="Change profile picture">
                                 <i class="fas fa-camera"></i>
@@ -265,16 +290,17 @@ if (isset($_POST['update_profile'])) {
                         
                         <!-- Hidden form for profile picture upload -->
                         <form method="post" action="" enctype="multipart/form-data" id="profile-picture-form">
-                            <input type="file" name="profile_picture" id="profile-picture-upload" accept="image/*">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($profileCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
+                            <input type="file" name="profile_picture" id="profile-picture-upload" accept="image/jpeg,image/png,image/gif,image/webp">
                             <input type="hidden" name="update_profile_picture" value="1">
                             <button type="submit" id="submit-profile-picture" class="btn btn-primary btn-sm mt-2" style="display: none;">
                                 <i class="fas fa-save me-1"></i> Save Profile Picture
                             </button>
                         </form>
                         
-                        <h4 class="profile-name"><?php echo htmlspecialchars($user['name']); ?></h4>
-                        <p class="text-muted"><?php echo htmlspecialchars($user['username']); ?></p>
-                        <p class="profile-member-since">Member since: <?php echo date('M Y', strtotime($user['registrationdate'])); ?></p>
+                        <h4 class="profile-name"><?php echo htmlspecialchars($user['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></h4>
+                        <p class="text-muted"><?php echo htmlspecialchars($user['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?></p>
+                        <p class="profile-member-since">Member since: <?php echo !empty($user['registrationdate']) && strtotime($user['registrationdate']) ? date('M Y', strtotime($user['registrationdate'])) : ''; ?></p>
                     </div>
                     
                     <!-- Nav pills -->
@@ -296,35 +322,35 @@ if (isset($_POST['update_profile'])) {
             <div class="col-lg-9">
                 <?php if (!empty($successMessage)): ?>
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-2"></i> <?php echo $successMessage; ?>
+                    <i class="fas fa-check-circle me-2"></i> <?php echo htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8'); ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 <?php endif; ?>
                 
                 <?php if (!empty($_SESSION['success_message'])): ?>
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-2"></i> <?php echo $_SESSION['success_message']; ?>
+                    <i class="fas fa-check-circle me-2"></i> <?php echo htmlspecialchars($_SESSION['success_message'], ENT_QUOTES, 'UTF-8'); ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 <?php unset($_SESSION['success_message']); endif; ?>
                 
                 <?php if (!empty($_SESSION['error_message'])): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i> <?php echo $_SESSION['error_message']; ?>
+                    <i class="fas fa-exclamation-circle me-2"></i> <?php echo htmlspecialchars($_SESSION['error_message'], ENT_QUOTES, 'UTF-8'); ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 <?php unset($_SESSION['error_message']); endif; ?>
                 
                 <?php if (!empty($formErrors['general'])): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i> <?php echo $formErrors['general']; ?>
+                    <i class="fas fa-exclamation-circle me-2"></i> <?php echo htmlspecialchars($formErrors['general'], ENT_QUOTES, 'UTF-8'); ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 <?php endif; ?>
                 
                 <?php if (!empty($formErrors['profile_picture'])): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i> <?php echo $formErrors['profile_picture']; ?>
+                    <i class="fas fa-exclamation-circle me-2"></i> <?php echo htmlspecialchars($formErrors['profile_picture'], ENT_QUOTES, 'UTF-8'); ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 <?php endif; ?>
@@ -338,20 +364,21 @@ if (isset($_POST['update_profile'])) {
                             </div>
                             <div class="card-body">
                                 <form method="post" action="" class="needs-validation">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($profileCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                                     <div class="row mb-3">
                                         <div class="col-md-6">
                                             <label for="fullname" class="form-label">Full Name</label>
                                             <input type="text" class="form-control <?php echo isset($formErrors['fullname']) ? 'is-invalid' : ''; ?>" 
-                                                id="fullname" name="fullname" value="<?php echo htmlspecialchars($user['name']); ?>">
+                                                id="fullname" name="fullname" value="<?php echo htmlspecialchars($user['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                             <?php if (isset($formErrors['fullname'])): ?>
                                             <div class="invalid-feedback">
-                                                <?php echo $formErrors['fullname']; ?>
+                                                <?php echo htmlspecialchars($formErrors['fullname'], ENT_QUOTES, 'UTF-8'); ?>
                                             </div>
                                             <?php endif; ?>
                                         </div>
                                         <div class="col-md-6">
                                             <label for="username" class="form-label">Username</label>
-                                            <input type="text" class="form-control" id="username" value="<?php echo htmlspecialchars($user['username']); ?>" readonly>
+                                            <input type="text" class="form-control" id="username" value="<?php echo htmlspecialchars($user['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" readonly>
                                             <small class="text-muted">Username cannot be changed</small>
                                         </div>
                                     </div>
@@ -360,20 +387,20 @@ if (isset($_POST['update_profile'])) {
                                         <div class="col-md-6">
                                             <label for="email" class="form-label">Email Address</label>
                                             <input type="email" class="form-control <?php echo isset($formErrors['email']) ? 'is-invalid' : ''; ?>" 
-                                                id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>">
+                                                id="email" name="email" value="<?php echo htmlspecialchars($user['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                             <?php if (isset($formErrors['email'])): ?>
                                             <div class="invalid-feedback">
-                                                <?php echo $formErrors['email']; ?>
+                                                <?php echo htmlspecialchars($formErrors['email'], ENT_QUOTES, 'UTF-8'); ?>
                                             </div>
                                             <?php endif; ?>
                                         </div>
                                         <div class="col-md-6">
                                             <label for="phone" class="form-label">Phone Number</label>
                                             <input type="text" class="form-control <?php echo isset($formErrors['phone']) ? 'is-invalid' : ''; ?>" 
-                                                id="phone" name="phone" value="<?php echo htmlspecialchars($user['phone']); ?>">
+                                                id="phone" name="phone" value="<?php echo htmlspecialchars($user['phone'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                             <?php if (isset($formErrors['phone'])): ?>
                                             <div class="invalid-feedback">
-                                                <?php echo $formErrors['phone']; ?>
+                                                <?php echo htmlspecialchars($formErrors['phone'], ENT_QUOTES, 'UTF-8'); ?>
                                             </div>
                                             <?php endif; ?>
                                         </div>
@@ -397,10 +424,11 @@ if (isset($_POST['update_profile'])) {
                             </div>
                             <div class="card-body">
                                 <form method="post" action="" class="needs-validation">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($profileCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                                     <!-- Hidden fields to maintain other profile data -->
-                                    <input type="hidden" name="fullname" value="<?php echo htmlspecialchars($user['name']); ?>">
-                                    <input type="hidden" name="email" value="<?php echo htmlspecialchars($user['email']); ?>">
-                                    <input type="hidden" name="phone" value="<?php echo htmlspecialchars($user['phone']); ?>">
+                                    <input type="hidden" name="fullname" value="<?php echo htmlspecialchars($user['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                    <input type="hidden" name="email" value="<?php echo htmlspecialchars($user['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                    <input type="hidden" name="phone" value="<?php echo htmlspecialchars($user['phone'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                     
                                     <div class="mb-3">
                                         <label for="current_password" class="form-label">Current Password</label>
@@ -408,7 +436,7 @@ if (isset($_POST['update_profile'])) {
                                             id="current_password" name="current_password">
                                         <?php if (isset($formErrors['current_password'])): ?>
                                         <div class="invalid-feedback">
-                                            <?php echo $formErrors['current_password']; ?>
+                                            <?php echo htmlspecialchars($formErrors['current_password'], ENT_QUOTES, 'UTF-8'); ?>
                                         </div>
                                         <?php endif; ?>
                                     </div>
@@ -419,10 +447,10 @@ if (isset($_POST['update_profile'])) {
                                             id="new_password" name="new_password">
                                         <?php if (isset($formErrors['new_password'])): ?>
                                         <div class="invalid-feedback">
-                                            <?php echo $formErrors['new_password']; ?>
+                                            <?php echo htmlspecialchars($formErrors['new_password'], ENT_QUOTES, 'UTF-8'); ?>
                                         </div>
                                         <?php endif; ?>
-                                        <small class="text-muted">Password must be at least 6 characters</small>
+                                        <small class="text-muted">Password must be at least 8 characters</small>
                                     </div>
                                     
                                     <div class="mb-3">
@@ -431,7 +459,7 @@ if (isset($_POST['update_profile'])) {
                                             id="confirm_password" name="confirm_password">
                                         <?php if (isset($formErrors['confirm_password'])): ?>
                                         <div class="invalid-feedback">
-                                            <?php echo $formErrors['confirm_password']; ?>
+                                            <?php echo htmlspecialchars($formErrors['confirm_password'], ENT_QUOTES, 'UTF-8'); ?>
                                         </div>
                                         <?php endif; ?>
                                     </div>
@@ -468,6 +496,7 @@ if (isset($_POST['update_profile'])) {
                                     echo '<table class="table table-hover">';
                                     echo '<thead>';
                                     echo '<tr>';
+                                    echo '<th>Image</th>';
                                     echo '<th>Title</th>';
                                     echo '<th>Price</th>';
                                     echo '<th>Status</th>';
@@ -479,21 +508,28 @@ if (isset($_POST['update_profile'])) {
                                     
                                     while ($ad = $result->fetch_assoc()) {
                                         echo '<tr>';
-                                        echo '<td>' . htmlspecialchars($ad['title']) . '</td>';
-                                        echo '<td>' . htmlspecialchars($ad['price']) . '</td>';
+                                        $adImage = kb_resolve_image_url($ad['image'] ?? '', 'images/placeholder.svg', 'images/');
+                                        echo '<td><img src="' . htmlspecialchars($adImage, ENT_QUOTES, 'UTF-8') . '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;" onerror="this.onerror=null;this.src=\'images/placeholder.svg\';"></td>';
+                                        echo '<td>' . htmlspecialchars($ad['title'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>';
+                                        echo '<td>' . htmlspecialchars($ad['price'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>';
                                         
                                         // Check if product has a status field, otherwise default to active
                                         $status = isset($ad['status']) ? $ad['status'] : (isset($ad['sold']) ? $ad['sold'] : '');
                                         $isSold = ($status == 'sold' || $status == 'Y');
                                         
                                         echo '<td>' . ($isSold ? '<span class="badge bg-success">Sold</span>' : '<span class="badge bg-primary">Active</span>') . '</td>';
-                                        echo '<td>' . date('d M Y', strtotime($ad['adddate'])) . '</td>';
+                                        echo '<td>' . (!empty($ad['adddate']) && strtotime($ad['adddate']) ? date('d M Y', strtotime($ad['adddate'])) : '') . '</td>';
                                         echo '<td>';
-                                        echo '<a href="itemDetails.php?details=' . $ad['id'] . '" class="btn btn-sm btn-info me-1"><i class="fas fa-eye"></i></a>';
+                                        echo '<a href="itemDetails.php?details=' . (int)$ad['id'] . '" class="btn btn-sm btn-info me-1" title="View"><i class="fas fa-eye"></i></a>';
                                         
-                                        // Only show mark as sold button if product is not already sold
+                                        // Only show mark as sold button if product is not already sold.
+                                        // State change: POST form with CSRF token, never a GET link.
                                         if (!$isSold) {
-                                            echo '<a href="mark-as-sold.php?id=' . $ad['id'] . '" class="btn btn-sm btn-success me-1"><i class="fas fa-check"></i></a>';
+                                            echo '<form method="post" action="mark-as-sold.php" class="d-inline" onsubmit="return confirm(\'Mark this ad as sold?\');">';
+                                            echo '<input type="hidden" name="csrf_token" value="' . htmlspecialchars($markSoldCsrfToken, ENT_QUOTES, 'UTF-8') . '">';
+                                            echo '<input type="hidden" name="product_id" value="' . (int)$ad['id'] . '">';
+                                            echo '<button type="submit" class="btn btn-sm btn-success me-1" title="Mark as sold"><i class="fas fa-check"></i></button>';
+                                            echo '</form>';
                                         }
                                         echo '</td>';
                                         echo '</tr>';
@@ -538,7 +574,7 @@ if (isset($_POST['update_profile'])) {
             if (this.files && this.files[0]) {
                 // Basic validation
                 const file = this.files[0];
-                const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
                 
                 if (file.size > 5 * 1024 * 1024) {
                     alert('File is too large. Maximum size is 5MB.');
@@ -548,7 +584,7 @@ if (isset($_POST['update_profile'])) {
                 }
                 
                 if (!validTypes.includes(file.type)) {
-                    alert('Invalid file type. Please select a JPG, PNG, or GIF image.');
+                    alert('Invalid file type. Please select a JPG, PNG, GIF, or WebP image.');
                     this.value = '';
                     submitButton.style.display = 'none';
                     return;

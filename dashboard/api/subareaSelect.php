@@ -1,189 +1,67 @@
 <?php
 require 'db_config.php';
 
-//need to change for another table
-$query = "select * from subarea order by id asc";
-$res = $con->query($query);
-$count = $res->num_rows;
-$page = (int) (!isset($_REQUEST['pageId']) ? 1 :$_REQUEST['pageId']);
-$page = ($page == 0 ? 1 : $page);
+// HTML table fragment + pagination for the manage page (changePagination()).
+$recordsPerPage = 10;
+$page = isset($_REQUEST['pageId']) ? (int) $_REQUEST['pageId'] : 1;
+if ($page < 1) {
+    $page = 1;
+}
+$totalRow = kb_fetch_one($con, "SELECT COUNT(*) AS total FROM subarea");
+$total = (int) ($totalRow['total'] ?? 0);
+$lastPage = max(1, (int) ceil($total / $recordsPerPage));
+if ($page > $lastPage) {
+    echo 'No Data Found';
+    exit;
+}
+$rows = kb_fetch_all(
+    $con,
+    "SELECT id, subareaname, areaid, createdate FROM subarea ORDER BY id ASC LIMIT ? OFFSET ?",
+    'ii',
+    [$recordsPerPage, ($page - 1) * $recordsPerPage]
+);
+if (!$rows) {
+    echo 'No Data Found';
+    exit;
+}
 
-/* how many records you want to load per page, set the value in recordsPerPage variable  */
-$recordsPerPage =10;
-$start = ($page-1) * $recordsPerPage;
-$adjacents = "2";
+$html = '<table border="1" cellpadding="2px" cellspacing="2px" width="90%" align="center" '
+    . 'class="table table-striped table-bordered bootstrap-datatable datatable responsive">'
+    . '<thead><tr><th>ID</th><th>Subarea Name</th><th>Area ID</th><th>Create Date</th><th>Action</th></tr></thead>';
+foreach ($rows as $row) {
+    $html .= '<tr>';
+        $html .= '<td><span id="editsubareaid">' . htmlspecialchars((string) ($row['id'] ?? ''), ENT_QUOTES, 'UTF-8') . '</span></td>';
+        $html .= '<td><span id="editsubareaname">' . htmlspecialchars((string) ($row['subareaname'] ?? ''), ENT_QUOTES, 'UTF-8') . '</span></td>';
+        $html .= '<td><span id="editareaid">' . htmlspecialchars((string) ($row['areaid'] ?? ''), ENT_QUOTES, 'UTF-8') . '</span></td>';
+        $html .= '<td><span id="editcreatedate">' . htmlspecialchars((string) ($row['createdate'] ?? ''), ENT_QUOTES, 'UTF-8') . '</span></td>';
+    $html .= '<td><button style="padding:0;" class="glyphicon glyphicon-edit icon-white btn btn-info editbtn" rid="'
+        . (int) $row['id'] . '">&nbsp;Edit</button> '
+        . '<button style="padding:0;" class="glyphicon glyphicon-trash icon-white btn btn-danger delbtn" rid="'
+        . (int) $row['id'] . '">&nbsp;Delete</button></td></tr>';
+}
+$html .= '</table>';
 
-$prev = $page - 1;
-$next = $page + 1;
-$lastpage = ceil($count/$recordsPerPage);
-$lpm1 = $lastpage - 1;  
-$pagination = "";
-if($lastpage > 1)
-    {   
-        $pagination .= "<span id='pagenumber'>$page</span><div class='pagination'>";
-        if ($page > 1)
-            $pagination.= "<a href=\"#Page=".($prev)."\" onClick='changePagination(".($prev).");'>&laquo; Previous&nbsp;&nbsp;</a>";
-        else
-            $pagination.= "<span class='disabled'>&laquo; Previous&nbsp;&nbsp;</span>";   
-        if ($lastpage < 7 + ($adjacents * 2))
-        {   
-            for ($counter = 1; $counter <= $lastpage; $counter++)
-            {
-                if ($counter == $page)
-                    $pagination.= "<span class='current'>$counter</span>";
-                else
-                    $pagination.= "<a href=\"#Page=".($counter)."\" onClick='changePagination(".($counter).");'>$counter</a>";     
-
-            }
-        }   
-
-        elseif($lastpage > 5 + ($adjacents * 2))
-        {
-            if($page < 1 + ($adjacents * 2))
-            {
-                for($counter = 1; $counter < 4 + ($adjacents * 2); $counter++)
-                {
-                    if($counter == $page)
-                        $pagination.= "<span class='current'>$counter</span>";
-                    else
-                        $pagination.= "<a href=\"#Page=".($counter)."\" onClick='changePagination(".($counter).");'>$counter</a>";     
-                }
-                $pagination.= "...";
-                $pagination.= "<a href=\"#Page=".($lpm1)."\" onClick='changePagination(".($lpm1).");'>$lpm1</a>";
-                $pagination.= "<a href=\"#Page=".($lastpage)."\" onClick='changePagination(".($lastpage).");'>$lastpage</a>";   
-
-           }
-           elseif($lastpage - ($adjacents * 2) > $page && $page > ($adjacents * 2))
-           {
-               $pagination.= "<a href=\"#Page=\"1\"\" onClick='changePagination(1);'>1</a>";
-               $pagination.= "<a href=\"#Page=\"2\"\" onClick='changePagination(2);'>2</a>";
-               $pagination.= "...";
-               for($counter = $page - $adjacents; $counter <= $page + $adjacents; $counter++)
-               {
-                   if($counter == $page)
-                       $pagination.= "<span class='current'>$counter</span>";
-                   else
-                       $pagination.= "<a href=\"#Page=".($counter)."\" onClick='changePagination(".($counter).");'>$counter</a>";     
-               }
-               $pagination.= "..";
-               $pagination.= "<a href=\"#Page=".($lpm1)."\" onClick='changePagination(".($lpm1).");'>$lpm1</a>";
-               $pagination.= "<a href=\"#Page=".($lastpage)."\" onClick='changePagination(".($lastpage).");'>$lastpage</a>";   
-           }
-           else
-           {
-               $pagination.= "<a href=\"#Page=\"1\"\" onClick='changePagination(1);'>1</a>";
-               $pagination.= "<a href=\"#Page=\"2\"\" onClick='changePagination(2);'>2</a>";
-               $pagination.= "..";
-               for($counter = $lastpage - (2 + ($adjacents * 2)); $counter <= $lastpage; $counter++)
-               {
-                   if($counter == $page)
-                        $pagination.= "<span class='current'>$counter</span>";
-                   else
-                        $pagination.= "<a href=\"#Page=".($counter)."\" onClick='changePagination(".($counter).");'>$counter</a>";     
-               }
-           }
-        }
-        if($page < $counter - 1)
-            $pagination.= "<a href=\"#Page=".($next)."\" onClick='changePagination(".($next).");'>Next &raquo;</a>";
-        else
-            $pagination.= "<span class='disabled'>Next &raquo;</span>";
-
-        $pagination.= "</div>";       
+if ($lastPage > 1) {
+    $html .= "<span id='pagenumber'>$page</span><div class='pagination'>";
+    $html .= $page > 1
+        ? '<a href="#Page=' . ($page - 1) . '" onClick="changePagination(' . ($page - 1) . ');">&laquo; Previous&nbsp;&nbsp;</a>'
+        : "<span class='disabled'>&laquo; Previous&nbsp;&nbsp;</span>";
+    for ($i = 1; $i <= $lastPage; $i++) {
+        $html .= $i === $page
+            ? "<span class='current'>$i</span>"
+            : '<a href="#Page=' . $i . '" onClick="changePagination(' . $i . ');">' . $i . '</a>';
     }
-
-if(isset($_POST['pageId']) && !empty($_POST['pageId']))
-{
-    $id=$_POST['pageId'];
+    $html .= $page < $lastPage
+        ? '<a href="#Page=' . ($page + 1) . '" onClick="changePagination(' . ($page + 1) . ');">Next &raquo;</a>'
+        : "<span class='disabled'>Next &raquo;</span>";
+    $html .= '</div>';
 }
-else
-{
-    $id='0';
-}
-
-//need to change for another table
-$query = "select * from subarea order by id asc limit ".$con->real_escape_string($start).",$recordsPerPage";
-//echo $query;exit;
-$res    =   $con->query($query);
-$count  =   $res->num_rows;
-
-$HTML='<table border="1" cellpadding="2px" cellspacing="2px" width="90%" align="center" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
-<thead>
-<tr>
-<th>ID</th>
-<th>Subarea Name</th>
-<th>Area ID</th>
-<th>Create Date</th>
-<th>Action</th>
-</tr>
-</thead>';
-if($count > 0)
-{
-    while($row=$res->fetch_array())
-    {
-        $HTML .= '<tr><td><span id="editsubareaid">'.$row['id'].'</span></td>';
-		$HTML .= '<td><span id="editsubareaname">'.$row['subareaname'].'</span></td>';
-		$HTML .= '<td><span id="editareaid">'.$row['areaid'].'</span></td>';
-		$HTML .= '<td><span id="editcreatedate">'.$row['createdate'].'</span></td>';
-		
-		$HTML .= '<td><button style="padding:0;" class=" glyphicon glyphicon-edit icon-white btn btn-info editbtn" rid="'.$row['id'].'">&nbsp;Edit</button>
-		<button style="padding:0;" class=" glyphicon glyphicon-trash icon-white btn btn-danger delbtn " rid="'.$row['id'].'">&nbsp;Delete</button></td>';
-		$HTML .= '</tr>';
-		
-    }
-$HTML .= '</table>';
-
-}
-else
-{
-    $HTML='No Data Found';
-}
-$con->close();
-if($HTML == "No Data Found" ){
-	echo $HTML;
-	}
-else {	
-echo $HTML;
-echo $pagination;
-}
+echo $html;
 ?>
-
 <style>
-div.pagination {
-padding: 3px;
-margin: 3px;
-text-align:center;
-}
-
-div.pagination a {
-padding: 2px 5px 2px 5px;
-margin: 2px;
-border: 1px solid #AAAADD;
-
-text-decoration: none; /* no underline */
-color: #000099;
-}
-div.pagination a:hover, div.digg a:active {
-border: 1px solid #000099;
-
-color: #000;
-}
-div.pagination span.current {
-padding: 2px 5px 2px 5px;
-margin: 2px;
-border: 1px solid #000099;
-
-font-weight: bold;
-background-color: #000099;
-color: #FFF;
-}
-div.pagination span.disabled {
-padding: 2px 5px 2px 5px;
-margin: 2px;
-border: 1px solid #EEE;
-
-color: #DDD;
-}
-#pagenumber{
-	display:none;
-	}    
+div.pagination { padding: 3px; margin: 3px; text-align: center; }
+div.pagination a { padding: 2px 5px; margin: 2px; border: 1px solid #AAAADD; text-decoration: none; color: #000099; }
+div.pagination span.current { padding: 2px 5px; margin: 2px; border: 1px solid #000099; font-weight: bold; background-color: #000099; color: #FFF; }
+div.pagination span.disabled { padding: 2px 5px; margin: 2px; border: 1px solid #EEE; color: #DDD; }
+#pagenumber { display: none; }
 </style>

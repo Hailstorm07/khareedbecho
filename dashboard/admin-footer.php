@@ -1,225 +1,23 @@
 <!-- Admin Footer Starts -->
 <footer class="admin-footer mt-4">
     <div class="container-fluid">
-        <!-- Admin Quick Stats -->
-        <div class="row mb-4">
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="quick-stat-card bg-primary">
-                    <div class="quick-stat-icon">
-                        <i class="fas fa-shopping-cart"></i>
-                    </div>
-                    <div class="quick-stat-content">
-                        <h4 class="quick-stat-number" id="footer-total-products">1,453</h4>
-                        <p class="quick-stat-title">Total Products</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="quick-stat-card bg-success">
-                    <div class="quick-stat-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <div class="quick-stat-content">
-                        <h4 class="quick-stat-number" id="footer-total-users">8,549</h4>
-                        <p class="quick-stat-title">Registered Users</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="quick-stat-card bg-warning">
-                    <div class="quick-stat-icon">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <div class="quick-stat-content">
-                        <h4 class="quick-stat-number" id="footer-monthly-sales">245</h4>
-                        <p class="quick-stat-title">Monthly Sales</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="quick-stat-card bg-danger">
-                    <div class="quick-stat-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div class="quick-stat-content">
-                        <h4 class="quick-stat-number" id="footer-pending-reports">12</h4>
-                        <p class="quick-stat-title">Pending Reports</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Admin Tools & Info -->
-        <div class="row mb-4">
-            <div class="col-md-8">
-                <div class="admin-tools-card">
-                    <h5 class="admin-tools-title">Admin Quick Tools</h5>
-                    <div class="admin-tools-grid">
-                        <a href="system-backup.php" class="admin-tool-item">
-                            <i class="fas fa-database"></i>
-                            <span>Backup System</span>
-                        </a>
-                        <a href="cache-clear.php" class="admin-tool-item">
-                            <i class="fas fa-broom"></i>
-                            <span>Clear Cache</span>
-                        </a>
-                        <a href="system-logs.php" class="admin-tool-item">
-                            <i class="fas fa-clipboard-list"></i>
-                            <span>System Logs</span>
-                        </a>
-                        <a href="user-activity.php" class="admin-tool-item">
-                            <i class="fas fa-user-clock"></i>
-                            <span>User Activity</span>
-                        </a>
-                        <a href="email-templates.php" class="admin-tool-item">
-                            <i class="fas fa-envelope"></i>
-                            <span>Email Templates</span>
-                        </a>
-                        <a href="site-settings.php" class="admin-tool-item">
-                            <i class="fas fa-cogs"></i>
-                            <span>Site Settings</span>
-                        </a>
-                        <a href="api-settings.php" class="admin-tool-item">
-                            <i class="fas fa-plug"></i>
-                            <span>API Settings</span>
-                        </a>
-                        <a href="security-settings.php" class="admin-tool-item">
-                            <i class="fas fa-shield-alt"></i>
-                            <span>Security</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="system-info-card">
-                    <h5 class="system-info-title">System Information</h5>
-                    <div class="system-info-item">
-                        <span class="system-info-label">PHP Version:</span>
-                        <span class="system-info-value"><?php echo phpversion(); ?></span>
-                    </div>
-                    <div class="system-info-item">
-                        <span class="system-info-label">MySQL Version:</span>
-                        <span class="system-info-value" id="mysql-version">5.7.36</span>
-                    </div>
-                    <div class="system-info-item">
-                        <span class="system-info-label">Server:</span>
-                        <span class="system-info-value"><?php echo $_SERVER['SERVER_SOFTWARE']; ?></span>
-                    </div>
-                    <div class="system-info-item">
-                        <span class="system-info-label">Last Backup:</span>
-                        <span class="system-info-value" id="last-backup">2023-05-15 14:30</span>
-                    </div>
-                    <div class="system-info-item">
-                        <span class="system-info-label">System Status:</span>
-                        <span class="system-info-value text-success">Operational</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Footer Bottom -->
         <div class="footer-bottom">
             <div class="row">
                 <div class="col-md-6">
                     <p class="mb-0">&copy; <?php echo date('Y'); ?> Khareed Becho. All rights reserved.</p>
                 </div>
                 <div class="col-md-6 text-md-right">
-                    <p class="mb-0">Admin Panel v2.0 | <a href="#" data-toggle="modal" data-target="#supportModal">Support</a> | <a href="#" data-toggle="modal" data-target="#changelogModal">Changelog</a></p>
+                    <p class="mb-0">
+                        <a href="index.php">Dashboard</a> |
+                        <a href="../index.php">Visit Site</a> |
+                        <a href="../logout.php">Logout</a>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </footer>
 
-<!-- Support Modal -->
-<div class="modal fade" id="supportModal" tabindex="-1" role="dialog" aria-labelledby="supportModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="supportModalLabel">Admin Support</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>If you need assistance with the admin panel, please contact our support team:</p>
-                <ul class="list-unstyled">
-                    <li><i class="fas fa-envelope mr-2"></i> admin-support@khareedbecho.com</li>
-                    <li><i class="fas fa-phone mr-2"></i> +92 300 1234567</li>
-                    <li><i class="fas fa-comment mr-2"></i> Live chat available 9am-5pm (Mon-Fri)</li>
-                </ul>
-                <hr>
-                <h6>Quick Support Form</h6>
-                <form id="quick-support-form">
-                    <div class="form-group">
-                        <label for="supportIssue">Issue Type</label>
-                        <select class="form-control" id="supportIssue">
-                            <option>Technical Problem</option>
-                            <option>Account Access</option>
-                            <option>Feature Request</option>
-                            <option>Data Management</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="supportMessage">Message</label>
-                        <textarea class="form-control" id="supportMessage" rows="3" placeholder="Describe your issue..."></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary">Submit Request</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Changelog Modal -->
-<div class="modal fade" id="changelogModal" tabindex="-1" role="dialog" aria-labelledby="changelogModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="changelogModalLabel">Admin Panel Changelog</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="changelog-item">
-                    <h6>Version 2.0 <small class="text-muted">- May 15, 2023</small></h6>
-                    <ul>
-                        <li>Completely redesigned admin interface</li>
-                        <li>Added real-time statistics dashboard</li>
-                        <li>Improved product management system</li>
-                        <li>Enhanced user management capabilities</li>
-                        <li>Added advanced reporting features</li>
-                        <li>Implemented system backup and restore functionality</li>
-                    </ul>
-                </div>
-                <div class="changelog-item">
-                    <h6>Version 1.5 <small class="text-muted">- January 10, 2023</small></h6>
-                    <ul>
-                        <li>Added user activity tracking</li>
-                        <li>Improved security features</li>
-                        <li>Bug fixes and performance improvements</li>
-                    </ul>
-                </div>
-                <div class="changelog-item">
-                    <h6>Version 1.0 <small class="text-muted">- October 5, 2022</small></h6>
-                    <ul>
-                        <li>Initial release of admin panel</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Admin Footer Styles -->
 <style>
     .admin-footer {
         background-color: white;
@@ -415,57 +213,24 @@
     }
 </style>
 
-<!-- Core JavaScript -->
-<script src="bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
-<script src="js/jquery.cookie.js"></script>
-<script src='bower_components/moment/min/moment.min.js'></script>
-<script src='bower_components/fullcalendar/dist/fullcalendar.min.js'></script>
-<script src='js/jquery.dataTables.min.js'></script>
-<script src="bower_components/chosen/chosen.jquery.min.js"></script>
-<script src="bower_components/colorbox/jquery.colorbox-min.js"></script>
-<script src="js/jquery.noty.js"></script>
-<script src="bower_components/responsive-tables/responsive-tables.js"></script>
-<script src="bower_components/bootstrap-tour/build/js/bootstrap-tour.min.js"></script>
-<script src="js/jquery.raty.min.js"></script>
-<script src="js/jquery.iphone.toggle.js"></script>
-<script src="js/jquery.autogrow-textarea.js"></script>
-<script src="js/jquery.uploadify-3.1.min.js"></script>
-<script src="js/jquery.history.js"></script>
-<script src="js/charisma.js"></script>
-
-<!-- Admin Dashboard Scripts -->
+<!-- Bootstrap 5.3 bundle (CDN). Legacy bower/Charisma plugin scripts were
+     removed: the files are gone and charisma.js called missing plugins
+     (chosen/colorbox/uploadify/fullCalendar) unguarded. -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Example script to update stats dynamically
-    $(document).ready(function() {
-        // Simulate real-time data updates
-        function updateStats() {
-            // Random fluctuations for demo purposes
-            var activeUsers = 120 + Math.floor(Math.random() * 20);
-            var totalProducts = 1450 + Math.floor(Math.random() * 10);
-            var dailySales = 20 + Math.floor(Math.random() * 10);
-            
-            // Update header stats
-            $('#active-users').text(activeUsers);
-            $('#total-products').text(totalProducts);
-            $('#daily-sales').text(dailySales);
-            
-            // Update footer stats
-            $('#footer-total-products').text(totalProducts);
-            $('#footer-total-users').text(8540 + Math.floor(Math.random() * 20));
-            $('#footer-monthly-sales').text(240 + Math.floor(Math.random() * 10));
-            $('#footer-pending-reports').text(10 + Math.floor(Math.random() * 5));
-            
-            // Schedule next update
-            setTimeout(updateStats, 30000); // Update every 30 seconds
+    // Real header counts from the admin API (totals only, no fake numbers).
+    $(function () {
+        function setCount(url, selector) {
+            $.getJSON(url, {page: 1, limit: 1}).done(function (data) {
+                if (data && typeof data.total !== 'undefined') { $(selector).text(data.total); }
+            });
         }
-        
-        // Initial call
-        updateStats();
-        
-        // Initialize tooltips
-        $('[data-toggle="tooltip"]').tooltip();
+        setCount('api/getUser.php', '#active-users');
+        setCount('api/getProduct.php', '#total-products');
+        $.getJSON('api/getUserReports.php', {page: 1, limit: 1}).done(function (data) {
+            if (data && data.stats) { $('#daily-sales').text(data.stats.pending); }
+        });
     });
 </script>
-
 </body>
 </html>

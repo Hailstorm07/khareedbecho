@@ -1,23 +1,9 @@
 <?php
 require 'db_config.php';
-
-  $post = $_POST;
-
-  $sql = "INSERT INTO area (areaname) 
-
-	VALUES ('".$post['areaname']."')";
-
-
-  $result = $con->query($sql);
-
-
-  $sql = "SELECT * FROM area Order by id desc LIMIT 1"; 
-
-  $result = $con->query($sql);
-
-  $data = $result->fetch_assoc();
-
-
-//echo json_encode($data);
-header ('Location ../index.php');
-?>
+$name = trim($_POST['areaname'] ?? '');
+if ($name === '') {
+    kb_json(['status' => 'error', 'message' => 'Area name is required'], 422);
+}
+kb_execute($con, "INSERT INTO area (areaname) VALUES (?)", 's', [$name]);
+$row = kb_fetch_one($con, "SELECT id, areaname FROM area WHERE id = ?", 'i', [(int) $con->insert_id]);
+kb_json($row);

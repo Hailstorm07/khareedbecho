@@ -1,21 +1,13 @@
 <?php
 require "db_config.php";
-if(isset($_POST['action'])){
-	$subareaid = filter_var($_POST['subareaid'], FILTER_SANITIZE_NUMBER_INT);
-	$subareaname = filter_var($_POST['subareaname'], FILTER_SANITIZE_STRING);
-	$areaid = filter_var($_POST['areaid'], FILTER_SANITIZE_NUMBER_INT);
-	if($subareaid == "" || $subareaname == "" || $areaid == ""){
-		header("location: subareaUpdate.php");
-		exit;
-		}
-	
-	$updateQuery = "update subarea set subareaname='$subareaname', areaid='$areaid' where id='$subareaid'";
-	$con->query($updateQuery);
-	if($con->affected_rows == 1){
-	echo "Data Updated";}
-	else {
-		echo "problem updating data";
-		}
-
-	}
-?>
+if (isset($_POST['action'])) {
+    $subareaid   = (int) ($_POST['subareaid'] ?? 0);
+    $subareaname = trim($_POST['subareaname'] ?? '');
+    $areaid      = (int) ($_POST['areaid'] ?? 0);
+    if ($subareaid <= 0 || $subareaname === '' || $areaid <= 0) {
+        echo "problem updating data";
+        exit;
+    }
+    kb_execute($con, "UPDATE subarea SET subareaname = ?, areaid = ? WHERE id = ?", 'sii', [$subareaname, $areaid, $subareaid]);
+    echo "Data Updated";
+}

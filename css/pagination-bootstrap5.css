@@ -10,37 +10,49 @@
     gap: 0.25rem;
 }
 
-/* Page items */
-.pagination-responsive .page-item .page-link {
-    color: var(--bs-primary);
-    background-color: var(--bs-white);
-    border-color: var(--bs-gray-300);
+/* Page items (brand purple, with fallbacks if Bootstrap vars are absent) */
+.pagination-responsive .page-item .page-link,
+.pagination .page-item .page-link {
+    color: var(--primary, #5000c9);
+    background-color: #ffffff;
+    border-color: var(--border, #d9d4e8);
     transition: all 0.2s ease-in-out;
     padding: 0.5rem 0.75rem;
     font-size: 0.9rem;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
 }
 
 /* Active state */
-.pagination-responsive .page-item.active .page-link {
-    color: var(--bs-white);
-    background-color: var(--bs-primary);
-    border-color: var(--bs-primary);
+.pagination-responsive .page-item.active .page-link,
+.pagination .page-item.active .page-link {
+    color: #ffffff;
+    background-color: var(--primary, #5000c9);
+    border-color: var(--primary, #5000c9);
     box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
 }
 
 /* Hover state */
-.pagination-responsive .page-item:not(.active):not(.disabled) .page-link:hover {
-    color: var(--bs-primary);
-    background-color: var(--bs-gray-100);
-    border-color: var(--bs-primary);
+.pagination-responsive .page-item:not(.active):not(.disabled) .page-link:hover,
+.pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+    color: var(--primary-dark, #3700b3);
+    background-color: var(--primary-tint, #efe6ff);
+    border-color: var(--primary, #5000c9);
     z-index: 2;
 }
 
+.pagination .page-link:focus-visible {
+    outline: 3px solid var(--primary, #5000c9);
+    outline-offset: 2px;
+}
+
 /* Disabled state */
-.pagination-responsive .page-item.disabled .page-link {
-    color: var(--bs-gray-500);
-    background-color: var(--bs-gray-100);
-    border-color: var(--bs-gray-200);
+.pagination-responsive .page-item.disabled .page-link,
+.pagination .page-item.disabled .page-link {
+    color: var(--muted, #595959);
+    background-color: #f1eef8;
+    border-color: var(--border, #d9d4e8);
     cursor: not-allowed;
 }
 

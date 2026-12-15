@@ -26,7 +26,7 @@ if (!empty($token)) {
 
 // Process resend request
 $resend_result = null;
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend']) && isset($_POST['user_id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend'])) {
     // Verify CSRF token
     if (!check_csrf_token('resend_verification')) {
         log_security_event('CSRF validation failed on resend verification', [
@@ -39,8 +39,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend']) && isset($_
             'message' => 'Invalid form submission. Please try again.'
         ];
     } else {
-        $user_id = intval($_POST['user_id']);
-        $resend_result = resendVerificationEmail($user_id);
+        // Target account is derived from the (expired) token in the URL,
+        // never from a posted user_id.
+        $resend_result = $user_id ? resendVerificationEmail((int)$user_id)
+                                  : ['success' => false, 'message' => 'Invalid or expired verification link.'];
     }
 }
 ?>
@@ -48,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend']) && isset($_
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Email Verification - Khareed Becho</title>
+    <title>Email Verification - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <style>
         .verification-container {
@@ -139,7 +141,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend']) && isset($_
                                 
                                 <form method="post" action="">
                                     <?php echo csrf_token_field('resend_verification'); ?>
-                                    <input type="hidden" name="user_id" value="<?php echo intval($user_id); ?>">
                                     <div class="d-grid">
                                         <button type="submit" name="resend" class="btn btn-primary">
                                             <i class="fas fa-paper-plane me-2"></i> Resend Verification Email

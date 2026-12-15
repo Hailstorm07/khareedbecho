@@ -20,24 +20,24 @@ function requireAdminLogin() {
         !isset($_SESSION['admin_group'])) {
         
         // Not logged in, redirect to login page
-        header("Location: /khareedbecho/admin/index.php");
+        header("Location: /admin/index.php");
         exit;
     }
     
     // Check if IP changed since login (potential session hijacking)
-    if (isset($_SESSION['admin_ip']) && $_SESSION['admin_ip'] !== $_SERVER['REMOTE_ADDR']) {
+    if (isset($_SESSION['admin_ip']) && $_SESSION['admin_ip'] !== ($_SERVER['REMOTE_ADDR'] ?? '')) {
         // IP mismatch, potential security issue
         // Log the attempt
         $log_message = date('Y-m-d H:i:s') . " - Potential session hijacking. Admin: " . 
                        $_SESSION['username'] . ", Original IP: " . $_SESSION['admin_ip'] . 
-                       ", Current IP: " . $_SERVER['REMOTE_ADDR'] . "\n";
+                       ", Current IP: " . ($_SERVER['REMOTE_ADDR'] ?? '') . "\n";
         
         // Log to file
         error_log($log_message, 3, __DIR__ . '/../logs/admin_security.log');
         
         // Destroy session and redirect
         session_destroy();
-        header("Location: /khareedbecho/admin/index.php?error=security");
+        header("Location: /admin/index.php?error=security");
         exit;
     }
     
@@ -47,7 +47,7 @@ function requireAdminLogin() {
         (time() - $_SESSION['admin_login_time'] > $session_timeout)) {
         // Session expired
         session_destroy();
-        header("Location: /khareedbecho/admin/index.php?error=timeout");
+        header("Location: /admin/index.php?error=timeout");
         exit;
     }
     
@@ -56,7 +56,9 @@ function requireAdminLogin() {
 }
 
 // Define constant to prevent redirect loops when admin-header.php is included
-define('SKIP_AUTH_REDIRECT', true);
+if (!defined('SKIP_AUTH_REDIRECT')) {
+    define('SKIP_AUTH_REDIRECT', true);
+}
 
 // Execute the check
 requireAdminLogin(); 

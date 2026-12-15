@@ -108,8 +108,8 @@ function getImagePath($imagePath) {
             return 'uploads/' . $filename;
         } elseif (file_exists('uploads/products/' . $filename)) {
             return 'uploads/products/' . $filename;
-        } elseif (file_exists('images/placeholder.jpg')) {
-            return 'images/placeholder.jpg';
+        } elseif (file_exists('images/placeholder.svg')) {
+            return 'images/placeholder.svg';
         } elseif (file_exists('images/placeholder.svg')) {
             return 'images/placeholder.svg';
         } else {

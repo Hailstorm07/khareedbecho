@@ -49,8 +49,8 @@ function createRememberMeToken($user_id) {
         return false;
     }
     
-    $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
-    $ip_address = $_SERVER['REMOTE_ADDR'];
+    $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? substr($_SERVER['HTTP_USER_AGENT'], 0, 255) : '';
+    $ip_address = ($_SERVER['REMOTE_ADDR'] ?? '');
     
     $stmt->bind_param("isssss", $user_id, $selector, $hashed_validator, $expires, $user_agent, $ip_address);
     $success = $stmt->execute();
@@ -140,7 +140,12 @@ function validateRememberMeToken() {
     
     $selector = $parts[0];
     $validator = $parts[1];
-    
+    if (!ctype_xdigit($selector) || strlen($selector) !== 32
+        || !ctype_xdigit($validator) || strlen($validator) !== 64) {
+        deleteRememberMeCookie();
+        return false;
+    }
+
     // Look up the token by selector
     $stmt = $con->prepare("SELECT t.id, t.user_id, t.hashed_validator, t.expires, t.user_agent, t.ip_address, 
                           u.name, u.username, u.usertype, u.blocked 
@@ -160,6 +165,11 @@ function validateRememberMeToken() {
     $stmt->bind_param("s", $selector);
     $stmt->execute();
     $result = $stmt->get_result();
+    if (!$result) {
+        $stmt->close();
+        deleteRememberMeCookie();
+        return false;
+    }
     
     if ($result->num_rows === 0) {
         // Token not found or expired
@@ -176,7 +186,7 @@ function validateRememberMeToken() {
         log_security_event('Blocked account tried to use remember me token', [
             'user_id' => $token['user_id'],
             'token_id' => $token['id'],
-            'ip' => $_SERVER['REMOTE_ADDR']
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         
         deleteRememberMeToken($token['id']);
@@ -193,7 +203,7 @@ function validateRememberMeToken() {
             'expected_user_agent' => $token['user_agent'],
             'actual_user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
             'expected_ip' => $token['ip_address'],
-            'actual_ip' => $_SERVER['REMOTE_ADDR']
+            'actual_ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         
         // Delete all remember me tokens for this user as a precaution
@@ -208,7 +218,10 @@ function validateRememberMeToken() {
         return false;
     }
     
-    // Token is valid, set session variables
+    // Token is valid; rotate the session id, then set session variables
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+    }
     $_SESSION['user_id'] = $token['user_id'];
     $_SESSION['user_name'] = $token['name'];
     $_SESSION['user_type'] = $token['usertype'];
@@ -231,7 +244,7 @@ function validateRememberMeToken() {
     log_security_event('Successful login via remember me token', [
         'user_id' => $token['user_id'],
         'username' => $token['username'],
-        'ip' => $_SERVER['REMOTE_ADDR']
+        'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
     ]);
     
     return $token['user_id'];

@@ -80,11 +80,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         if (!empty($validation_errors)) {
             $error = reset($validation_errors); // Get the first error message
-            $username = sanitize_input($_POST['username'] ?? '');
+            $username = trim($_POST['username'] ?? '');
         } else {
             // Get submitted data
-            $username = trim($_POST['username']);
-            $password = $_POST['password'];
+            $username = is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '';
+            $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
             $redirect = $_POST['redirect'] ?? '';
             $remember = isset($_POST['remember']) && $_POST['remember'] === 'on';
             
@@ -122,7 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 // Track login attempts for rate limiting
                                 $_SESSION['login_attempts'] = 0;
                                 
-                                // Set session variables
+                                // Prevent session fixation, then set session variables
+                                session_regenerate_id(true);
                                 $_SESSION['user_id'] = $user['id'];
                                 $_SESSION['user_name'] = $user['name'];
                                 $_SESSION['user_type'] = $user['usertype'];
@@ -149,14 +150,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     'remember_me' => $remember ? 'yes' : 'no'
                                 ]);
                                 
-                                // Redirect to appropriate page
-                                if (!empty($redirect) && filter_var($redirect, FILTER_VALIDATE_URL, FILTER_FLAG_PATH_REQUIRED)) {
-                                    // Only redirect to internal URLs (prevent open redirect)
-                                    $parsed_url = parse_url($redirect);
-                                    if (empty($parsed_url['host']) || $parsed_url['host'] === $_SERVER['HTTP_HOST']) {
-                                        header("Location: " . $redirect);
-                                        exit();
-                                    }
+                                // Redirect to appropriate page. Only same-site
+                                // relative paths are honoured (no open redirect):
+                                // reject schemes, protocol-relative //host, backslashes.
+                                if (is_string($redirect) && $redirect !== ''
+                                    && strpos($redirect, '//') !== 0
+                                    && strpos($redirect, '\\') === false
+                                    && !preg_match('#^[a-z][a-z0-9+.-]*:#i', $redirect)
+                                    && preg_match('#^[A-Za-z0-9_\-./?=&%]+$#', $redirect)) {
+                                    header("Location: " . $redirect);
+                                    exit();
                                 }
                                 
                                 // Default redirect to homepage
@@ -211,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Login - Khareed Becho</title>
+    <title>Login - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <?php if (isset($customCssPath)): ?>
     <link rel="stylesheet" href="<?php echo $customCssPath; ?>">
@@ -225,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <div class="text-center mb-4">
-                    <img src="./assets/images/khareed-becho-logo.svg" alt="Khareed Becho Logo" class="img-fluid mb-3" style="max-height: 70px;">
+                    <img src="./assets/images/khareed-becho-logo.svg" alt="KhareedBecho Logo" class="img-fluid mb-3" style="max-height: 70px;">
                     <h2 class="auth-title">Welcome Back</h2>
                     <p class="auth-subtitle">Sign in to access your account</p>
                 </div>
@@ -237,13 +240,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="card-body">
                         <?php if ($registrationSuccess): ?>
                             <div class="alert alert-success">
-                                <i class="fas fa-check-circle"></i> Registration successful! You can now login with your credentials.
+                                <i class="fas fa-check-circle"></i> Registration successful! Your account is ready &mdash; you can now log in<?php echo $registeredUsername !== '' ? ' as <strong>' . htmlspecialchars($registeredUsername, ENT_QUOTES, 'UTF-8') . '</strong>' : ''; ?>.
                             </div>
                         <?php endif; ?>
                         
                         <?php if (!empty($error)): ?>
                             <div class="alert alert-danger">
-                                <i class="fas fa-exclamation-circle"></i> <?php echo $error; ?>
+                                <i class="fas fa-exclamation-circle"></i> <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
                             </div>
                         <?php endif; ?>
                         
@@ -272,7 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                            value="<?php echo sanitize_input($username); ?>" required>
                                     <?php if (isset($formErrors['username'])): ?>
                                         <div class="invalid-feedback">
-                                            <?php echo $formErrors['username']; ?>
+                                            <?php echo htmlspecialchars($formErrors['username'], ENT_QUOTES, 'UTF-8'); ?>
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -289,7 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </button>
                                     <?php if (isset($formErrors['password'])): ?>
                                         <div class="invalid-feedback">
-                                            <?php echo $formErrors['password']; ?>
+                                            <?php echo htmlspecialchars($formErrors['password'], ENT_QUOTES, 'UTF-8'); ?>
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -309,27 +312,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </button>
                             </div>
                             
-                            <!-- Social Login Options -->
-                            <div class="social-login-container mt-4">
-                                <div class="social-login-divider d-flex align-items-center my-4">
-                                    <hr class="flex-grow-1">
-                                    <span class="mx-3 text-muted">or continue with</span>
-                                    <hr class="flex-grow-1">
-                                </div>
-                                
-                                <div class="row g-2">
-                                    <div class="col-6">
-                                        <a href="#" class="btn btn-outline-danger w-100">
-                                            <i class="fab fa-google me-2"></i> Google
-                                        </a>
-                                    </div>
-                                    <div class="col-6">
-                                        <a href="#" class="btn btn-outline-primary w-100">
-                                            <i class="fab fa-facebook-f me-2"></i> Facebook
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
                         </form>
                     </div>
                 </div>

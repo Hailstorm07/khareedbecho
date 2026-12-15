@@ -21,7 +21,7 @@ function generatePasswordResetToken($user_id) {
     
     // Generate a secure random token
     $token = bin2hex(random_bytes(32));
-    $selector = bin2hex(random_bytes(8));
+    $selector = bin2hex(random_bytes(16));
     
     // Set expiration (1 hour)
     $expires = date('Y-m-d H:i:s', time() + 3600);
@@ -50,8 +50,8 @@ function generatePasswordResetToken($user_id) {
     $hashed_token = password_hash($token, PASSWORD_DEFAULT);
     
     // Get user agent and IP
-    $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
-    $ip_address = $_SERVER['REMOTE_ADDR'];
+    $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? substr($_SERVER['HTTP_USER_AGENT'], 0, 255) : '';
+    $ip_address = ($_SERVER['REMOTE_ADDR'] ?? '');
     
     $stmt->bind_param("isssss", $user_id, $selector, $hashed_token, $expires, $user_agent, $ip_address);
     $success = $stmt->execute();
@@ -114,7 +114,7 @@ function requestPasswordReset($email) {
     if ($result->num_rows === 0) {
         log_security_event('Password reset requested for non-existent email', [
             'email' => $email,
-            'ip' => $_SERVER['REMOTE_ADDR']
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         
         return [
@@ -131,7 +131,7 @@ function requestPasswordReset($email) {
         log_security_event('Password reset requested for blocked account', [
             'user_id' => $user['id'],
             'email' => $email,
-            'ip' => $_SERVER['REMOTE_ADDR']
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         
         return [
@@ -160,7 +160,7 @@ function requestPasswordReset($email) {
     } else {
         return [
             'success' => false,
-            'message' => 'Failed to send password reset email. Please try again later.'
+            'message' => 'Password reset email could not be sent on this hosting. Please contact the site admin.'
         ];
     }
 }
@@ -174,21 +174,26 @@ function requestPasswordReset($email) {
  * @return bool Success status
  */
 function sendPasswordResetEmail($email, $name, $token) {
-    // Get the site URL
+    // Get the site URL. Never trust a malformed Host header in an emailed
+    // link; if it does not look like a hostname, fail honestly instead.
     $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'];
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    if (!preg_match('/^[A-Za-z0-9.-]+(:[0-9]+)?$/', $host)) {
+        log_security_event('Password reset email not sent: invalid Host header', ['host' => $host]);
+        return false;
+    }
     $baseUrl = $protocol . '://' . $host;
     
     // Create reset link
     $resetLink = $baseUrl . '/reset_password.php?token=' . urlencode($token);
     
     // Email subject
-    $subject = 'Password Reset - Khareed Becho';
+    $subject = 'Password Reset - KhareedBecho';
     
     // Email headers
     $headers = "MIME-Version: 1.0" . "\r\n";
     $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
-    $headers .= 'From: Khareed Becho <noreply@khareedbecho.com>' . "\r\n";
+    $headers .= 'From: KhareedBecho <noreply@khareedbecho.com>' . "\r\n";
     
     // Email body
     $message = '
@@ -210,7 +215,7 @@ function sendPasswordResetEmail($email, $name, $token) {
                 border-radius: 5px;
             }
             .header {
-                background-color: #3498db;
+                background-color: #5000c9;
                 color: #fff;
                 padding: 15px;
                 text-align: center;
@@ -223,7 +228,7 @@ function sendPasswordResetEmail($email, $name, $token) {
             .button {
                 display: inline-block;
                 padding: 10px 20px;
-                background-color: #3498db;
+                background-color: #5000c9;
                 color: #fff;
                 text-decoration: none;
                 border-radius: 4px;
@@ -244,17 +249,17 @@ function sendPasswordResetEmail($email, $name, $token) {
             </div>
             <div class="content">
                 <p>Dear ' . htmlspecialchars($name) . ',</p>
-                <p>We received a request to reset your password for your Khareed Becho account. To create a new password, click the button below:</p>
+                <p>We received a request to reset your password for your KhareedBecho account. To create a new password, click the button below:</p>
                 <p style="text-align: center;">
-                    <a href="' . $resetLink . '" class="button">Reset Your Password</a>
+                    <a href="' . htmlspecialchars($resetLink, ENT_QUOTES, 'UTF-8') . '" class="button">Reset Your Password</a>
                 </p>
                 <p>If the button above doesn\'t work, copy and paste the following link into your browser:</p>
-                <p style="word-break: break-all; font-size: 12px;">' . $resetLink . '</p>
+                <p style="word-break: break-all; font-size: 12px;">' . htmlspecialchars($resetLink, ENT_QUOTES, 'UTF-8') . '</p>
                 <p>This password reset link is valid for 1 hour. After that, you\'ll need to request a new password reset link.</p>
                 <p>If you didn\'t request a password reset, please ignore this email or contact support if you have concerns.</p>
             </div>
             <div class="footer">
-                <p>&copy; ' . date('Y') . ' Khareed Becho. All rights reserved.</p>
+                <p>&copy; ' . date('Y') . ' KhareedBecho. All rights reserved.</p>
                 <p>This is an automated email, please do not reply.</p>
             </div>
         </div>
@@ -297,7 +302,12 @@ function verifyPasswordResetToken($token) {
     
     $selector = $parts[0];
     $validator = $parts[1];
-    
+    if (!ctype_xdigit($selector) || !in_array(strlen($selector), [16, 32], true)
+        || !ctype_xdigit($validator) || strlen($validator) !== 64) {
+        return ['success' => false, 'message' => 'Invalid password reset token.'];
+    }
+
+    // Prepared lookup; expiry enforced in SQL (expires > NOW()) and re-checked below.
     // Check if token exists and is valid
     $stmt = $con->prepare("SELECT t.id, t.user_id, t.hashed_validator, t.expires, u.name, u.email
                           FROM auth_tokens t
@@ -319,7 +329,7 @@ function verifyPasswordResetToken($token) {
     if ($result->num_rows === 0) {
         log_security_event('Invalid or expired password reset token used', [
             'selector' => $selector,
-            'ip' => $_SERVER['REMOTE_ADDR']
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         return ['success' => false, 'message' => 'Invalid or expired password reset link. Please request a new one.'];
     }
@@ -332,7 +342,7 @@ function verifyPasswordResetToken($token) {
         log_security_event('Invalid password reset token validator', [
             'user_id' => $token_data['user_id'],
             'selector' => $selector,
-            'ip' => $_SERVER['REMOTE_ADDR']
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         return ['success' => false, 'message' => 'Invalid password reset token. Please request a new one.'];
     }
@@ -342,7 +352,7 @@ function verifyPasswordResetToken($token) {
         log_security_event('Expired password reset token used', [
             'user_id' => $token_data['user_id'],
             'selector' => $selector,
-            'ip' => $_SERVER['REMOTE_ADDR'],
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? ''),
             'expired_at' => $token_data['expires']
         ]);
         return ['success' => false, 'message' => 'Password reset link has expired. Please request a new one.'];
@@ -406,10 +416,11 @@ function resetPassword($user_id, $token_id, $new_password) {
         
         $delete_stmt->bind_param("i", $token_id);
         $delete_result = $delete_stmt->execute();
+        $deleted_rows = $delete_stmt->affected_rows;
         $delete_stmt->close();
-        
-        if (!$delete_result) {
-            throw new Exception('Failed to delete used token.');
+
+        if (!$delete_result || $deleted_rows < 1) {
+            throw new Exception('Reset token was not found or already used.');
         }
         
         // Delete any other password reset tokens for this user
@@ -420,13 +431,21 @@ function resetPassword($user_id, $token_id, $new_password) {
             $delete_all_stmt->close();
         }
         
+        // A password reset also ends persistent "remember me" logins.
+        $delete_remember_stmt = $con->prepare("DELETE FROM auth_tokens WHERE user_id = ? AND token_type = 'remember_me'");
+        if ($delete_remember_stmt) {
+            $delete_remember_stmt->bind_param("i", $user_id);
+            $delete_remember_stmt->execute();
+            $delete_remember_stmt->close();
+        }
+
         // Commit the transaction
         $con->commit();
         
         // Log password reset
         log_security_event('Password reset successful', [
             'user_id' => $user_id,
-            'ip' => $_SERVER['REMOTE_ADDR']
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         
         return [
@@ -442,7 +461,7 @@ function resetPassword($user_id, $token_id, $new_password) {
         log_security_event('Password reset failed', [
             'user_id' => $user_id,
             'error' => $e->getMessage(),
-            'ip' => $_SERVER['REMOTE_ADDR']
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? '')
         ]);
         
         return [

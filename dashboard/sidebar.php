@@ -13,8 +13,9 @@
                             <a href="#"><i class="glyphicon glyphicon-plus"></i><span> Product </span></a>
                             <ul class="nav nav-pills nav-stacked">
                                 <li><a href="product.php">All Product</a></li>
-								<li><a href="manageCategory.php">Catagory</a></li>
-								<li><a href="manageSubcategory.php">Sub-Catagory</a></li>
+								<li><a href="add-product.php">Add Product</a></li>
+								<li><a href="manageCategory.php">Category</a></li>
+								<li><a href="manageSubcategory.php">Sub-Category</a></li>
 								<li><a href="manageArea.php">Area</a></li>
 								<li><a href="manageSubarea.php">Sub Area</a></li>
 							</ul>
@@ -24,6 +25,10 @@
                             <ul class="nav nav-pills nav-stacked">
                                 <li><a href="manageAdmin.php">Admin</a></li>
 								<li><a href="manageUser.php">General user</a></li>
+								<li><a href="add-user.php">Add User</a></li>
+								<li><a href="user-verification.php">User Verification</a></li>
+								<li><a href="user-reports.php">User Reports</a></li>
+								<li><a href="create-admin.php">Create Admin</a></li>
 								
 							</ul>
                         </li>

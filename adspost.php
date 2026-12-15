@@ -3,6 +3,8 @@ session_start();
 include('function/connection.php');
 include('function/library.php');
 include('function/validation.php');
+include('function/security.php');
+require_once('function/profile_upload.php');
 
 // Check if user is logged in
 checkUserLogin();
@@ -15,217 +17,253 @@ $customCssPath = 'assets/css/adpost-custom.css';
 
 $formErrors = [];
 $formData = [];
+$adPostSuccess = false;
 
 if (isset($_POST['submit'])) {
+    // CSRF check first; a failed check means nothing is processed or uploaded.
+    if (!check_csrf_token('ad_post_form')) {
+        $formErrors['csrf'] = "Invalid form submission. Please try again.";
+    }
+
     // Store form data for re-display if validation fails
     $formData = [
         'area' => $_POST['area'] ?? '',
+        'subarea' => $_POST['subarea'] ?? '',
         'category' => $_POST['category'] ?? '',
         'subcategory' => $_POST['subcategory'] ?? '',
         'product_title' => $_POST['product_title'] ?? '',
         'description' => $_POST['description'] ?? '',
         'ad_type' => $_POST['ad_type'] ?? '',
         'price' => $_POST['price'] ?? '',
-        'condition' => $_POST['condition'] ?? ''
+        'condition' => $_POST['condition'] ?? '',
+        'phone' => $_POST['phone'] ?? '',
+        'email' => $_POST['email'] ?? ''
     ];
-    
-    // Validate form inputs
-    // Area validation
-    if (empty($_POST['area'])) {
-        $formErrors['area'] = "Please select an area";
+
+    // Validate form inputs (ids must be positive integers)
+    foreach (['area' => 'area', 'category' => 'category', 'subcategory' => 'subcategory'] as $field => $label) {
+        if (empty($_POST[$field]) || !is_scalar($_POST[$field]) || !ctype_digit((string)$_POST[$field]) || (int)$_POST[$field] <= 0) {
+            $formErrors[$field] = "Please select a valid " . $label;
+        }
     }
-    
-    // Category validation
-    if (empty($_POST['category'])) {
-        $formErrors['category'] = "Please select a category";
+    if (!empty($_POST['subarea']) && (!is_scalar($_POST['subarea']) || !ctype_digit((string)$_POST['subarea']) || (int)$_POST['subarea'] <= 0)) {
+        $formErrors['subarea'] = "Please select a valid subarea";
     }
-    
-    // Subcategory validation
-    if (empty($_POST['subcategory'])) {
-        $formErrors['subcategory'] = "Please select a subcategory";
-    }
-    
-    // Product title validation
-    if (!validateText($_POST['product_title'], 5, 100)) {
+
+    // Title fits product.title varchar(100); description is TEXT (cap for sanity).
+    if (!isset($_POST['product_title']) || !is_string($_POST['product_title']) || !validateText($_POST['product_title'], 5, 100)) {
         $formErrors['product_title'] = "Product title must be between 5 and 100 characters";
     }
-    
-    // Description validation
-    if (!validateText($_POST['description'], 10, 1000)) {
-        $formErrors['description'] = "Description must be between 10 and 1000 characters";
+    if (!isset($_POST['description']) || !is_string($_POST['description']) || !validateText($_POST['description'], 10, 5000)) {
+        $formErrors['description'] = "Description must be between 10 and 5000 characters";
     }
-    
-    // Ad type validation
-    if (empty($_POST['ad_type'])) {
+    if (!in_array($_POST['ad_type'] ?? '', ['sell', 'buy', 'exchange'], true)) {
         $formErrors['ad_type'] = "Please select an ad type";
     }
-    
-    // Price validation
-    if (empty($_POST['price']) || !is_numeric($_POST['price']) || $_POST['price'] <= 0) {
-        $formErrors['price'] = "Please enter a valid price";
-    }
-    
-    // Condition validation
-    if (empty($_POST['condition'])) {
+    if (!in_array($_POST['condition'] ?? '', ['new', 'used', 'refurbished'], true)) {
         $formErrors['condition'] = "Please select a condition";
     }
-    
-    // Firebase image URL validation
-    $imagePath = '';
-    
-    if (isset($_POST['firebase_image_urls']) && !empty($_POST['firebase_image_urls'])) {
-        // Use the first Firebase image URL as primary image
-        $firebaseUrls = json_decode($_POST['firebase_image_urls'], true);
-        if (is_array($firebaseUrls) && !empty($firebaseUrls)) {
-            $imagePath = $firebaseUrls[0]; // Use first image as primary
-            
-            // Validate that it's a Firebase Storage URL
-            if (!isFirebaseStorageUrl($imagePath)) {
+    if (empty($_POST['price']) || !is_scalar($_POST['price']) || !is_numeric($_POST['price']) || (float)$_POST['price'] <= 0 || (float)$_POST['price'] > 99999999) {
+        $formErrors['price'] = "Please enter a valid price";
+    }
+    // phone is varchar(20), email is varchar(255) in the widened schema.
+    $phoneInput = is_string($_POST['phone'] ?? null) ? trim($_POST['phone']) : '';
+    if ($phoneInput === '' || mb_strlen($phoneInput) > 20 || !preg_match('/^[0-9+\-\s()]+$/', $phoneInput)) {
+        $formErrors['phone'] = "Please enter a valid phone number";
+    }
+    $emailInput = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    if ($emailInput === '' || mb_strlen($emailInput) > 255 || !filter_var($emailInput, FILTER_VALIDATE_EMAIL)) {
+        $formErrors['email'] = "Please enter a valid email address";
+    }
+
+    // Collect image sources without moving any file yet, so a validation
+    // failure never leaves orphaned uploads behind.
+    $firebaseUrls = [];
+    if (!empty($_POST['firebase_image_urls'])) {
+        $decoded = json_decode($_POST['firebase_image_urls'], true);
+        if (is_array($decoded)) {
+            foreach (array_slice($decoded, 0, 5) as $url) {
+                if (is_string($url) && isFirebaseStorageUrl($url)) {
+                    $firebaseUrls[] = $url;
+                }
+            }
+            if (count($firebaseUrls) !== min(5, count($decoded))) {
                 $formErrors['product_image'] = "Invalid image URL format";
-            }
-        } else {
-            // Check if we have traditional uploads as a fallback
-            if (isset($_FILES['images']) && !empty($_FILES['images']['name'][0])) {
-                // Process traditional upload instead
-                $useTraditionalUpload = true;
-            } else {
-                $formErrors['product_image'] = "Please upload at least one image";
-            }
-        }
-    } else {
-        // Fallback to traditional file upload if Firebase upload failed
-        if (isset($_FILES['images']) && !empty($_FILES['images']['name'][0])) {
-            $useTraditionalUpload = true;
-        } else {
-            $formErrors['product_image'] = "Please upload at least one image";
-        }
-    }
-    
-    // Process traditional upload if needed
-    if (isset($useTraditionalUpload) && $useTraditionalUpload) {
-        $uploadedFile = $_FILES['images'];
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
-        $maxSize = 2 * 1024 * 1024; // 2MB
-        
-        // Process the first image only for now
-        if (!in_array($uploadedFile['type'][0], $allowedTypes)) {
-            $formErrors['product_image'] = "Only JPG, PNG, and GIF images are allowed";
-        } elseif ($uploadedFile['size'][0] > $maxSize) {
-            $formErrors['product_image'] = "Image size should not exceed 2MB";
-        } else {
-            $uploadDir = 'images/';
-            
-            // Make sure the directory exists
-            if (!file_exists($uploadDir) && !is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            
-            // Create a unique filename using timestamp and preserve extension
-            $fileExtension = pathinfo($uploadedFile['name'][0], PATHINFO_EXTENSION);
-            $fileName = time() . '_' . basename($uploadedFile['name'][0]);
-            $targetPath = $uploadDir . $fileName;
-            
-            // Move the uploaded file
-            if (!move_uploaded_file($uploadedFile['tmp_name'][0], $targetPath)) {
-                $formErrors['product_image'] = "Failed to upload image. Please try again.";
-                error_log("Failed to move uploaded file from {$uploadedFile['tmp_name'][0]} to {$targetPath}");
-            } else {
-                // Set proper permissions and store the path
-                chmod($targetPath, 0644);
-                $imagePath = $targetPath;
-                
-                // Debug log
-                error_log("Image uploaded successfully to: {$imagePath}");
-                
-                // Verify the file exists after upload
-                if (!file_exists($imagePath)) {
-                    error_log("WARNING: File doesn't appear to exist at {$imagePath} after successful upload!");
-                }
-                
-                // Process additional images
-                $additionalImages = [];
-                for ($i = 1; $i < min(5, count($uploadedFile['name'])); $i++) {
-                    if (empty($uploadedFile['name'][$i])) continue;
-                    
-                    if (!in_array($uploadedFile['type'][$i], $allowedTypes)) {
-                        continue; // Skip invalid types
-                    }
-                    
-                    if ($uploadedFile['size'][$i] > $maxSize) {
-                        continue; // Skip files too large
-                    }
-                    
-                    // Create a unique filename
-                    $additionalExt = pathinfo($uploadedFile['name'][$i], PATHINFO_EXTENSION);
-                    $additionalName = time() . '_additional_' . $i . '_' . basename($uploadedFile['name'][$i]);
-                    $additionalPath = $uploadDir . $additionalName;
-                    
-                    if (move_uploaded_file($uploadedFile['tmp_name'][$i], $additionalPath)) {
-                        chmod($additionalPath, 0644);
-                        $additionalImages[] = $additionalPath;
-                    }
-                }
+                $firebaseUrls = [];
             }
         }
     }
-    
+
+    // Traditional uploads: both file inputs share name="images[]", so gather
+    // every non-empty entry instead of assuming index 0 holds a file.
+    $pendingFiles = [];
+    if (empty($firebaseUrls) && isset($_FILES['images']['name']) && is_array($_FILES['images']['name'])) {
+        foreach ($_FILES['images']['name'] as $i => $name) {
+            if ($name === '' || $name === null) {
+                continue;
+            }
+            if (($_FILES['images']['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $pendingFiles[] = [
+                'name' => $name,
+                'tmp_name' => $_FILES['images']['tmp_name'][$i] ?? '',
+                'error' => $_FILES['images']['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                'size' => $_FILES['images']['size'][$i] ?? 0,
+            ];
+            if (count($pendingFiles) >= 5) {
+                break;
+            }
+        }
+    }
+
+    if (empty($firebaseUrls) && empty($pendingFiles) && !isset($formErrors['product_image'])) {
+        $formErrors['product_image'] = "Please upload at least one image";
+    }
+
+    // Only now, with every field valid, store uploaded files.
+    $imagePath = '';
+    $additionalImagePaths = [];
+    $locallyUploaded = [];
+    if (empty($formErrors)) {
+        if (!empty($firebaseUrls)) {
+            $imagePath = $firebaseUrls[0];
+            $additionalImagePaths = array_slice($firebaseUrls, 1);
+        } else {
+            foreach ($pendingFiles as $pendingFile) {
+                // finfo MIME + getimagesize validation, random filename,
+                // extension from validated MIME, 5MB limit (profile_upload.php).
+                $uploadResult = handleSafeImageUpload($pendingFile, 'images/', 'product_', 5 * 1024 * 1024);
+                if (!$uploadResult['success']) {
+                    $formErrors['product_image'] = $uploadResult['error'];
+                    break;
+                }
+                $locallyUploaded[] = $uploadResult['path'];
+                if ($imagePath === '') {
+                    $imagePath = $uploadResult['path'];
+                } else {
+                    $additionalImagePaths[] = $uploadResult['path'];
+                }
+            }
+            if (!empty($formErrors)) {
+                foreach ($locallyUploaded as $uploadedPath) {
+                    if (file_exists($uploadedPath)) {
+                        unlink($uploadedPath);
+                    }
+                }
+                $locallyUploaded = [];
+            }
+        }
+    }
+
     // If no validation errors, proceed with ad posting
     if (empty($formErrors)) {
-        $area = sanitizeInput($_POST['area']);
-        $category = htmlspecialchars(strip_tags(trim($_POST['category'])), ENT_QUOTES, 'UTF-8');
-        $subcategory = sanitizeInput($_POST['subcategory']);
-        $productTitle = sanitizeInput($_POST['product_title']);
-        $description = sanitizeInput($_POST['description']);
-        $adType = sanitizeInput($_POST['ad_type']);
-        $price = sanitizeInput($_POST['price']);
+        $area = (int)$_POST['area'];
+        $category = (int)$_POST['category'];
+        $subcategory = (int)$_POST['subcategory'];
+        // Store raw text; output pages escape it. (sanitizeInput() would
+        // HTML-encode before storage and double-encode on display.)
+        $productTitle = trim($_POST['product_title']);
+        $description = trim($_POST['description']);
+        $adType = $_POST['ad_type'];
+        $condition = $_POST['condition'];
+        $price = (float)$_POST['price'];
         $currentDate = date('Y-m-d H:i:s');
-        $userId = $_SESSION['user_id'] ?? 0; // Use correct session variable name
-        
-        // Get contact information
-        $phone = sanitizeInput($_POST['phone']);
-        $email = sanitizeInput($_POST['email']);
-        
-        // Get condition value
-        $condition = sanitizeInput($_POST['condition']);
-        
-        // Handle additional images (if any)
-        $additionalImages = '';
-        if (isset($_POST['firebase_image_urls'])) {
-            $firebaseUrls = json_decode($_POST['firebase_image_urls'], true);
-            if (is_array($firebaseUrls) && count($firebaseUrls) > 1) {
-                // Store additional images as JSON (excluding the primary image)
-                $additionalImages = json_encode(array_slice($firebaseUrls, 1));
+        $expireDate = date('Y-m-d H:i:s', strtotime('+30 days'));
+        $approve = 1;
+        $status = 'active';
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        $phone = $phoneInput;
+        $email = $emailInput;
+        $additionalImages = !empty($additionalImagePaths) ? json_encode(array_values($additionalImagePaths)) : null;
+
+        // subareaid is NOT NULL: use the submitted subarea when it really
+        // belongs to the selected area, otherwise the first subarea of that
+        // area, otherwise fall back to 1.
+        $subarea = 0;
+        if (!empty($_POST['subarea'])) {
+            $subStmt = $con->prepare("SELECT id FROM subarea WHERE id = ? AND areaid = ?");
+            if ($subStmt) {
+                $candidate = (int)$_POST['subarea'];
+                $subStmt->bind_param("ii", $candidate, $area);
+                $subStmt->execute();
+                if ($subStmt->get_result()->num_rows > 0) {
+                    $subarea = $candidate;
+                }
+                $subStmt->close();
             }
         }
-        
-        // Use prepared statement for insert
-        $stmt = $con->prepare("INSERT INTO product(areaid, categoryid, subcategoryid, title, description, `condition`, adtype, price, image, additional_images, user_id, adddate, phone, email) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("iiisssssssssss", $area, $category, $subcategory, $productTitle, $description, $condition, $adType, $price, $imagePath, $additionalImages, $userId, $currentDate, $phone, $email);
-        
-        if ($stmt->execute()) {
-            $adPostSuccess = true;
-            // Clear form data after successful posting
-            $formData = [];
+        if ($subarea <= 0) {
+            $subStmt = $con->prepare("SELECT id FROM subarea WHERE areaid = ? ORDER BY id ASC LIMIT 1");
+            if ($subStmt) {
+                $subStmt->bind_param("i", $area);
+                $subStmt->execute();
+                $subRow = $subStmt->get_result()->fetch_assoc();
+                if ($subRow) {
+                    $subarea = (int)$subRow['id'];
+                }
+                $subStmt->close();
+            }
+        }
+        if ($subarea <= 0) {
+            $subarea = 1;
+        }
+
+        $stmt = $con->prepare(
+            "INSERT INTO product(areaid, subareaid, categoryid, subcategoryid, title, description, `condition`, adtype, price, image, additional_images, user_id, adddate, expiredate, approve, status, phone, email)
+             VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        if (!$stmt) {
+            error_log("Ad posting prepare failed: " . $con->error);
+            $formErrors['database'] = "Ad posting failed. Please try again.";
         } else {
-            $formErrors['database'] = "Ad posting failed: " . $con->error;
+            $stmt->bind_param(
+                "iiiissssdssississs",
+                $area, $subarea, $category, $subcategory, $productTitle, $description,
+                $condition, $adType, $price, $imagePath, $additionalImages, $userId,
+                $currentDate, $expireDate, $approve, $status, $phone, $email
+            );
+            if ($stmt->execute()) {
+                $adPostSuccess = true;
+                $formData = [];
+            } else {
+                error_log("Ad posting failed: " . $stmt->error);
+                $formErrors['database'] = "Ad posting failed. Please try again.";
+            }
+            $stmt->close();
+        }
+
+        if (!empty($formErrors)) {
+            foreach ($locallyUploaded as $uploadedPath) {
+                if (file_exists($uploadedPath)) {
+                    unlink($uploadedPath);
+                }
+            }
         }
     }
 }
 
-// Fetch categories for dropdown
-$categoriesQuery = "SELECT * FROM category ORDER BY categoryname ASC";
-$categoriesResult = mysqli_query($con, $categoriesQuery);
+// Fetch categories, areas and subareas for the dropdowns (static queries).
 $categories = [];
-while ($row = mysqli_fetch_assoc($categoriesResult)) {
-    $categories[] = $row;
+$categoriesResult = mysqli_query($con, "SELECT id, categoryname FROM category ORDER BY categoryname ASC");
+if ($categoriesResult) {
+    while ($row = mysqli_fetch_assoc($categoriesResult)) {
+        $categories[] = $row;
+    }
 }
-
-// Fetch areas for dropdown
-$areasQuery = "SELECT * FROM area ORDER BY areaname ASC";
-$areasResult = mysqli_query($con, $areasQuery);
 $areas = [];
-while ($row = mysqli_fetch_assoc($areasResult)) {
-    $areas[] = $row;
+$areasResult = mysqli_query($con, "SELECT id, areaname FROM area ORDER BY areaname ASC");
+if ($areasResult) {
+    while ($row = mysqli_fetch_assoc($areasResult)) {
+        $areas[] = $row;
+    }
+}
+$subareas = [];
+$subareasResult = mysqli_query($con, "SELECT id, subareaname, areaid FROM subarea ORDER BY subareaname ASC");
+if ($subareasResult) {
+    while ($row = mysqli_fetch_assoc($subareasResult)) {
+        $subareas[] = $row;
+    }
 }
 ?>
 
@@ -342,7 +380,7 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
         <div class="col-md-8">
             <?php if (isset($adPostSuccess) && $adPostSuccess): ?>
             <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                <i class="fas fa-check-circle me-2"></i> <strong>Success!</strong> Your ad has been posted successfully. It will be visible after review.
+                <i class="fas fa-check-circle me-2"></i> <strong>Success!</strong> Your ad has been posted successfully.
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
             <?php endif; ?>
@@ -369,6 +407,10 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
 
                     <!-- Ad Posting Form -->
                     <form id="adPostForm" action="adspost.php" method="post" enctype="multipart/form-data">
+                        <?php echo csrf_token_field('ad_post_form'); ?>
+                        <?php if (isset($formErrors['csrf']) || isset($formErrors['database'])): ?>
+                            <div class="alert alert-danger"><?php echo htmlspecialchars($formErrors['csrf'] ?? $formErrors['database'], ENT_QUOTES, 'UTF-8'); ?></div>
+                        <?php endif; ?>
                         <!-- Hidden field for Firebase image URLs -->
                         <input type="hidden" name="firebase_image_urls" id="firebase_image_urls" value="">
                         
@@ -378,9 +420,9 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                             
                             <div class="mb-3">
                                 <label for="product_title" class="form-label">Ad Title</label>
-                                <input type="text" class="form-control" id="product_title" name="product_title" value="<?php echo isset($formData['product_title']) ? htmlspecialchars($formData['product_title']) : ''; ?>" required>
+                                <input type="text" class="form-control" id="product_title" name="product_title" maxlength="100" value="<?php echo isset($formData['product_title']) ? htmlspecialchars($formData['product_title'], ENT_QUOTES, 'UTF-8') : ''; ?>" required>
                                 <?php if (isset($formErrors['product_title'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['product_title']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['product_title'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -389,13 +431,13 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                 <select class="form-select" id="category" name="category" required>
                                     <option value="">Select Category</option>
                                     <?php foreach ($categories as $category): ?>
-                                        <option value="<?php echo $category['id']; ?>" <?php echo (isset($formData['category']) && $formData['category'] == $category['id']) ? 'selected' : ''; ?>>
-                                            <?php echo htmlspecialchars($category['categoryname']); ?>
+                                        <option value="<?php echo (int)$category['id']; ?>" <?php echo (isset($formData['category']) && $formData['category'] == $category['id']) ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($category['categoryname'], ENT_QUOTES, 'UTF-8'); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
                                 <?php if (isset($formErrors['category'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['category']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['category'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -406,15 +448,15 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                     <!-- Subcategories will be loaded dynamically -->
                                 </select>
                                 <?php if (isset($formErrors['subcategory'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['subcategory']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['subcategory'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
                             <div class="mb-3">
                                 <label for="price" class="form-label">Price (INR)</label>
-                                <input type="number" class="form-control" id="price" name="price" value="<?php echo isset($formData['price']) ? htmlspecialchars($formData['price']) : ''; ?>" required>
+                                <input type="number" class="form-control" id="price" name="price" value="<?php echo isset($formData['price']) ? htmlspecialchars($formData['price'], ENT_QUOTES, 'UTF-8') : ''; ?>" required>
                                 <?php if (isset($formErrors['price'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['price']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['price'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -427,7 +469,7 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                     <option value="exchange" <?php echo (isset($formData['ad_type']) && $formData['ad_type'] == 'exchange') ? 'selected' : ''; ?>>Exchange</option>
                                 </select>
                                 <?php if (isset($formErrors['ad_type'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['ad_type']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['ad_type'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -440,7 +482,7 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                     <option value="refurbished" <?php echo (isset($formData['condition']) && $formData['condition'] == 'refurbished') ? 'selected' : ''; ?>>Refurbished</option>
                                 </select>
                                 <?php if (isset($formErrors['condition'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['condition']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['condition'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -455,9 +497,9 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                             
                             <div class="mb-3">
                                 <label for="description" class="form-label">Description</label>
-                                <textarea class="form-control" id="description" name="description" rows="5" required><?php echo isset($formData['description']) ? htmlspecialchars($formData['description']) : ''; ?></textarea>
+                                <textarea class="form-control" id="description" name="description" rows="5" maxlength="5000" required><?php echo isset($formData['description']) ? htmlspecialchars($formData['description'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                 <?php if (isset($formErrors['description'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['description']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['description'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -465,7 +507,7 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                 <label for="images" class="form-label">Upload Images (Max 5)</label>
                                 
                                 <div id="firebase-upload-container">
-                                    <input type="file" class="form-control" id="images" name="images[]" multiple accept="image/*">
+                                    <input type="file" class="form-control" id="images" name="images[]" multiple accept="image/jpeg,image/png,image/gif,image/webp">
                                     <div class="firebase-upload-progress">
                                         <div class="firebase-upload-progress-bar"></div>
                                     </div>
@@ -478,7 +520,7 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                 </div>
                                 
                                 <div id="traditional-upload-container" style="display: none;">
-                                    <input type="file" class="form-control" id="traditional-images" name="images[]" multiple accept="image/*">
+                                    <input type="file" class="form-control" id="traditional-images" name="images[]" multiple accept="image/jpeg,image/png,image/gif,image/webp">
                                     <div class="mt-2 small text-muted">
                                         <i class="fas fa-info-circle"></i> Images will be uploaded when you submit the form
                                     </div>
@@ -497,12 +539,12 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                 </div>
                                 <div class="file-upload-info mt-2">
                                     <small class="text-muted">
-                                        <i class="fas fa-info-circle"></i> Supported formats: JPG, PNG, GIF (Max 2MB per image)<br>
+                                        <i class="fas fa-info-circle"></i> Supported formats: JPG, PNG, GIF, WebP (Max 5MB per image)<br>
                                         <i class="fas fa-check-circle"></i> Images will be uploaded to Firebase Storage
                                     </small>
                                 </div>
                                 <?php if (isset($formErrors['product_image'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['product_image']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['product_image'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -518,12 +560,18 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                             
                             <div class="mb-3">
                                 <label for="phone" class="form-label">Phone Number</label>
-                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                                <input type="tel" class="form-control" id="phone" name="phone" maxlength="20" value="<?php echo isset($formData['phone']) ? htmlspecialchars($formData['phone'], ENT_QUOTES, 'UTF-8') : ''; ?>" required>
+                                <?php if (isset($formErrors['phone'])): ?>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['phone'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                <?php endif; ?>
                             </div>
                             
                             <div class="mb-3">
                                 <label for="email" class="form-label">Email</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
+                                <input type="email" class="form-control" id="email" name="email" maxlength="255" value="<?php echo isset($formData['email']) ? htmlspecialchars($formData['email'], ENT_QUOTES, 'UTF-8') : ''; ?>" required>
+                                <?php if (isset($formErrors['email'])): ?>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['email'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                <?php endif; ?>
                             </div>
                             
                             <div class="mb-3">
@@ -531,13 +579,28 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
                                 <select class="form-select" id="area" name="area" required>
                                     <option value="">Select Area</option>
                                     <?php foreach ($areas as $area): ?>
-                                        <option value="<?php echo $area['id']; ?>" <?php echo (isset($formData['area']) && $formData['area'] == $area['id']) ? 'selected' : ''; ?>>
-                                            <?php echo htmlspecialchars($area['areaname']); ?>
+                                        <option value="<?php echo (int)$area['id']; ?>" <?php echo (isset($formData['area']) && $formData['area'] == $area['id']) ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($area['areaname'], ENT_QUOTES, 'UTF-8'); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
                                 <?php if (isset($formErrors['area'])): ?>
-                                    <div class="error-feedback text-danger"><?php echo $formErrors['area']; ?></div>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['area'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="subarea" class="form-label">Subarea</label>
+                                <select class="form-select" id="subarea" name="subarea">
+                                    <option value="">Select Subarea</option>
+                                    <?php foreach ($subareas as $subareaOption): ?>
+                                        <option value="<?php echo (int)$subareaOption['id']; ?>" data-areaid="<?php echo (int)$subareaOption['areaid']; ?>" <?php echo (isset($formData['subarea']) && $formData['subarea'] == $subareaOption['id']) ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($subareaOption['subareaname'], ENT_QUOTES, 'UTF-8'); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <?php if (isset($formErrors['subarea'])): ?>
+                                    <div class="error-feedback text-danger"><?php echo htmlspecialchars($formErrors['subarea'], ENT_QUOTES, 'UTF-8'); ?></div>
                                 <?php endif; ?>
                             </div>
                             
@@ -636,6 +699,21 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
             }
         });
 
+        // Show only subareas belonging to the selected area
+        function filterSubareas() {
+            var areaId = $('#area').val();
+            var current = $('#subarea').val();
+            var currentStillValid = false;
+            $('#subarea option[data-areaid]').each(function() {
+                var match = !areaId || $(this).data('areaid') == areaId;
+                $(this).toggle(match);
+                if (match && $(this).val() === current) { currentStillValid = true; }
+            });
+            if (!currentStillValid) { $('#subarea').val(''); }
+        }
+        $('#area').change(filterSubareas);
+        filterSubareas();
+
         // Firebase image upload functionality
         $('#images').change(function() {
             const files = this.files;
@@ -678,7 +756,7 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
         // Function to process and upload an image
         async function processAndUploadImage(file, index) {
             // Validate file type
-            const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
             if (!validTypes.includes(file.type)) {
                 $('#upload-status').html(`<i class="fas fa-exclamation-circle"></i> Error: ${file.name} has an invalid file type`);
                 uploadsInProgress--;
@@ -703,7 +781,7 @@ while ($row = mysqli_fetch_assoc($areasResult)) {
             }
             
             // Validate file size
-            const maxSize = 2 * 1024 * 1024; // 2MB
+            const maxSize = 5 * 1024 * 1024; // 5MB
             if (file.size > maxSize) {
                 console.log(`File ${file.name} is large (${file.size / 1024 / 1024}MB), compressing...`);
             }

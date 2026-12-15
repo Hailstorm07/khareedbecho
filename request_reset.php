@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Reset Password - Khareed Becho</title>
+    <title>Reset Password - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <style>
         .reset-container {
@@ -88,21 +88,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         .reset-form .form-control:focus {
-            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
-            border-color: #3498db;
+            box-shadow: 0 0 0 0.25rem rgba(80, 0, 201, 0.25);
+            border-color: #5000c9;
         }
         
         .reset-form .btn-primary {
             height: 46px;
             border-radius: 6px;
             font-size: 16px;
-            background-color: #3498db;
-            border-color: #3498db;
+            background-color: #5000c9;
+            border-color: #5000c9;
         }
         
         .reset-form .btn-primary:hover {
-            background-color: #2980b9;
-            border-color: #2980b9;
+            background-color: #3d009e;
+            border-color: #3d009e;
         }
         
         .reset-footer {
@@ -133,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="container py-5">
         <div class="reset-container">
             <div class="reset-logo">
-                <img src="images/logo.png" alt="Khareed Becho Logo">
+                <img src="images/logo.svg" alt="KhareedBecho Logo">
             </div>
             
             <h2 class="reset-title">Reset Your Password</h2>

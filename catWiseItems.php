@@ -1,163 +1,231 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once __DIR__ . '/function/connection.php';
+
+if (!function_exists('kb_e')) {
+    function kb_e($value) {
+        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+    }
+}
+if (!function_exists('kb_image_src')) {
+    // Bare filename -> images/<file>; images/... and http(s) URLs as-is;
+    // empty -> placeholder.
+    function kb_image_src($image) {
+        $image = trim((string) ($image ?? ''));
+        if ($image === '') {
+            return 'images/placeholder.svg';
+        }
+        if (preg_match('#^https?://#i', $image) || strpos($image, 'images/') === 0 || strpos($image, '/') === 0) {
+            return $image;
+        }
+        return 'images/' . $image;
+    }
+}
+if (!function_exists('kb_product_card')) {
+    function kb_product_card($row) {
+        $id = (int) $row['id'];
+        $title = (string) ($row['title'] ?? 'Untitled');
+        $description = trim((string) ($row['description'] ?? ''));
+        if (strlen($description) > 120) {
+            $description = substr($description, 0, 117) . '...';
+        }
+        $price = number_format((float) ($row['price'] ?? 0));
+        $meta = [];
+        if (!empty($row['categoryname'])) {
+            $meta[] = (string) $row['categoryname'];
+        }
+        if (!empty($row['adddate']) && strtotime((string) $row['adddate']) !== false) {
+            $meta[] = date('j M Y', strtotime((string) $row['adddate']));
+        }
+        if (!empty($row['condition'])) {
+            $meta[] = 'Condition: ' . ucfirst((string) $row['condition']);
+        }
+        ?>
+        <article class="card product-card h-100 shadow-sm">
+            <a href="itemDetails.php?details=<?php echo $id; ?>" aria-label="View details for <?php echo kb_e($title); ?>">
+                <img src="<?php echo kb_e(kb_image_src($row['image'] ?? '')); ?>" class="card-img-top product-card-img" alt="<?php echo kb_e($title); ?>" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg';">
+            </a>
+            <div class="card-body d-flex flex-column">
+                <h3 class="card-title h5"><a class="text-decoration-none" href="itemDetails.php?details=<?php echo $id; ?>"><?php echo kb_e($title); ?></a></h3>
+                <?php if ($description !== '') { ?>
+                    <p class="card-text text-muted small"><?php echo kb_e($description); ?></p>
+                <?php } ?>
+                <p class="fw-bold text-primary mb-2">&#8377;<?php echo kb_e($price); ?></p>
+                <?php if (!empty($meta)) { ?>
+                    <p class="text-muted small mt-auto mb-3"><?php echo kb_e(implode(' · ', $meta)); ?></p>
+                <?php } ?>
+                <a href="itemDetails.php?details=<?php echo $id; ?>" class="btn btn-primary btn-sm align-self-start mt-auto">View Details</a>
+            </div>
+        </article>
+        <?php
+    }
+}
+
+$categoryId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+if ($categoryId < 0) {
+    $categoryId = 0;
+}
+$page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+if ($page < 1) {
+    $page = 1;
+}
+$limit = 12;
+
+$categoryName = null;
+$products = [];
+$totalProducts = 0;
+$dbError = false;
+
+try {
+    if ($categoryId > 0) {
+        $stmt = $con->prepare("SELECT categoryname FROM category WHERE id = ?");
+        $stmt->bind_param('i', $categoryId);
+        $stmt->execute();
+        $catResult = $stmt->get_result();
+        if ($catResult && ($catRow = $catResult->fetch_assoc())) {
+            $categoryName = (string) $catRow['categoryname'];
+        }
+        $stmt->close();
+    }
+
+    // NOTE: seed ads date from 2015, so deliberately no expiredate filter.
+    if ($categoryId > 0) {
+        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1 AND categoryid = ?");
+        $countStmt->bind_param('i', $categoryId);
+    } else {
+        $countStmt = $con->prepare("SELECT COUNT(*) AS total FROM product WHERE approve = 1");
+    }
+    $countStmt->execute();
+    $countResult = $countStmt->get_result();
+    if ($countResult && ($countRow = $countResult->fetch_assoc())) {
+        $totalProducts = (int) $countRow['total'];
+    }
+    $countStmt->close();
+
+    $totalPages = $totalProducts > 0 ? (int) ceil($totalProducts / $limit) : 1;
+    if ($page > $totalPages) {
+        $page = $totalPages;
+    }
+    $offset = ($page - 1) * $limit;
+
+    $sql = "SELECT p.*, c.categoryname FROM product p
+            LEFT JOIN category c ON c.id = p.categoryid
+            WHERE p.approve = 1";
+    if ($categoryId > 0) {
+        $sql .= " AND p.categoryid = ?";
+    }
+    $sql .= " ORDER BY p.adddate DESC, p.id DESC LIMIT ? OFFSET ?";
+    $stmt = $con->prepare($sql);
+    if ($categoryId > 0) {
+        $stmt->bind_param('iii', $categoryId, $limit, $offset);
+    } else {
+        $stmt->bind_param('ii', $limit, $offset);
+    }
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($result) {
+        while ($row = $result->fetch_assoc()) {
+            $products[] = $row;
+        }
+    }
+    $stmt->close();
+} catch (Throwable $e) {
+    $dbError = true;
+    $products = [];
+    $totalPages = 1;
+}
+
+$heading = $categoryId > 0 ? ($categoryName ?? 'Category') : 'All Ads';
+$pageTitle = $heading . ' - KhareedBecho';
+$activeCategoryId = $categoryId;
 ?>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>Category Items - Khareed Becho</title>
+    <title><?php echo kb_e($pageTitle); ?></title>
     <?php include("template/head.php"); ?>
-    <!-- Additional page-specific CSS -->
-    <link href="css/pagination-bootstrap5.css" rel="stylesheet" type="text/css" />
+    <link href="css/pagination-bootstrap5.css" rel="stylesheet" type="text/css">
 </head>
-
 <body>
-
-<?php 
-		include ("function/area.php");
-		include ("include/header.php");
-        include ("include/bannar.php");
-		include ("function/connection.php");
-        
-        // Include Firebase handler for URL detection
-        if (file_exists('firebase-handler.php')) {
-            require_once('firebase-handler.php');
-        }
-?> 
-    
 <?php
-if(isset($_GET["id"])) {
-    $pro_id = $_GET["id"];
-    include ("include/search.php");
+include("include/header.php");
+include("include/bannar.php");
+include("include/search.php");
 ?>
-      
 <section id="content" class="py-4">
-    <div class="container-responsive">
-        <!-- Breadcrumb Navigation -->
-        <nav aria-label="breadcrumb" class="mb-responsive">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
             <ol class="breadcrumb bg-light p-3 rounded shadow-sm">
                 <li class="breadcrumb-item"><a href="index.php">Home</a></li>
-                <?php
-                if(isset($_GET["id"])) {
-                    $cat_id = $_GET["id"];
-                    $cat_query = "SELECT categoryname FROM category WHERE id = '$cat_id'";
-                    $cat_result = $con->query($cat_query);
-                    if($cat_result && $cat_result->num_rows > 0) {
-                        $cat_row = $cat_result->fetch_assoc();
-                        echo "<li class=\"breadcrumb-item active\" aria-current=\"page\">{$cat_row['categoryname']}</li>";
-                    }
-                }
-                ?>
+                <?php if ($categoryId > 0) { ?>
+                    <li class="breadcrumb-item"><a href="catWiseItems.php">All Ads</a></li>
+                <?php } ?>
+                <li class="breadcrumb-item active" aria-current="page"><?php echo kb_e($heading); ?></li>
             </ol>
         </nav>
-        
+
+        <h1 class="mb-4"><?php echo kb_e($heading); ?></h1>
+
         <div class="row g-4">
-            <!-- Sidebar Categories -->
-            <div class="col-12 col-md-3 mb-4">
-                <div class="card card-responsive shadow-sm">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">All Categories</h5>
-                    </div>
-                    <div class="card-body p-0">
-                        <ul class="list-group list-group-flush">
-                            <?php 
-                            $get_cats = "select * from category";
-                            $select = $con->query($get_cats);
-                            while($row = $select->fetch_array(MYSQLI_ASSOC)){
-                                $cat_id = $row['id'];
-                                $cat_tittle = $row['categoryname'];
-                                $active_class = (isset($_GET["id"]) && $_GET["id"] == $cat_id) ? "active" : "";
-                                echo "<li class='list-group-item {$active_class}'><a class='text-decoration-none d-block' href='catWiseItems.php?id=".$cat_id."'> $cat_tittle </a></li>";
-                            }
-                            ?>
-                        </ul>
-                    </div>
-                </div>
+            <div class="col-12 col-md-3">
+                <?php include("include/sidebar.php"); ?>
             </div>
-            
-            <!-- Product Listings -->
             <div class="col-12 col-md-9">
-                <?php
-                include("pagination/function.php");
-                $page = (int) (!isset($_GET["page"]) ? 1 : $_GET["page"]);
-                $limit = 5; // Number of records per page
-                $startpoint = ($page * $limit) - $limit;
-                $statement = "product where categoryid='".$pro_id."'"; 
-                $res = mysqli_query($con, "select * from product where categoryid='".$pro_id."' LIMIT {$startpoint},{$limit}") or die("ERROR");
-                
-                if(mysqli_num_rows($res) > 0) {
-                    while($row = mysqli_fetch_array($res)){
-                        ?>
-                        <div class="card mb-4 shadow-sm">
-                            <div class="row g-0">
-                                <div class="col-md-4">
-                                    <?php
-                                    // Check if image is a Firebase Storage URL or a local path
-                                    if (!empty($row['image'])) {
-                                        if (function_exists('isFirebaseStorageUrl') && isFirebaseStorageUrl($row['image'])) {
-                                            // It's a Firebase URL - use the full URL
-                                            $imageSrc = $row['image'];
-                                            // Debug
-                                            error_log("Firebase URL detected: " . $imageSrc);
-                                        } else {
-                                            // Check if it's a full path or just a filename
-                                            if (strpos($row['image'], '/') === 0 || strpos($row['image'], 'images/') === 0) {
-                                                // It's already a path
-                                                $imageSrc = $row['image'];
-                                            } else {
-                                                // It's just a filename, prepend the path
-                                                $imageSrc = "./images/" . $row['image'];
-                                            }
-                                            // Debug
-                                            error_log("Local image path: " . $imageSrc);
-                                        }
-                                    } else {
-                                        // No image set
-                                        $imageSrc = "./images/placeholder.jpg";
-                                        error_log("No image found, using placeholder");
-                                    }
-                                    ?>
-                                    <img src="<?php echo htmlspecialchars($imageSrc); ?>" class="img-fluid rounded-start" alt="<?php echo htmlspecialchars($row['title']); ?>" style="width: 100%; height: 200px; object-fit: cover;" onerror="this.onerror=null;this.src='./images/placeholder.jpg';">
-                                </div>
-                                <div class="col-md-8">
-                                    <div class="card-body">
-                                        <h3 class="card-title text-responsive"><?php echo $row['title']; ?></h3>
-                                        <p class="card-text"><?php echo substr($row['description'], 0, 150); ?><?php echo (strlen($row['description']) > 150) ? '...' : ''; ?></p>
-                                        <h4 class="text-primary mb-3"><?php echo $row['price']; ?></h4>
-                                        <a href="itemDetails.php?details=<?php echo $row['id']; ?>" class="btn btn-primary btn-responsive">View Details</a>
-                                    </div>
-                                </div>
+                <?php if ($dbError) { ?>
+                    <div class="empty-state text-center py-5">
+                        <h2 class="h4">We could not load these ads</h2>
+                        <p class="text-muted">Something went wrong on our side. Please try again in a little while.</p>
+                        <a href="catWiseItems.php" class="btn btn-primary me-2">Browse All Ads</a>
+                        <a href="adspost.php" class="btn btn-warning">Post Your Ad</a>
+                    </div>
+                <?php } elseif (empty($products)) { ?>
+                    <div class="empty-state text-center py-5">
+                        <h2 class="h4">No ads here yet</h2>
+                        <p class="text-muted">
+                            <?php echo $categoryId > 0
+                                ? 'There are no approved ads in this category right now. Be the first to post one.'
+                                : 'There are no approved ads right now. Be the first to post one.'; ?>
+                        </p>
+                        <a href="catWiseItems.php" class="btn btn-primary me-2">Browse All Ads</a>
+                        <a href="adspost.php" class="btn btn-warning">Post Your Ad</a>
+                    </div>
+                <?php } else { ?>
+                    <div class="row g-4">
+                        <?php foreach ($products as $product) { ?>
+                            <div class="col-12 col-sm-6 col-lg-4">
+                                <?php kb_product_card($product); ?>
                             </div>
-                        </div>
-                        <?php
-                    }
-                } else {
-                    echo "<div class='alert alert-info'>No products found in this category.</div>";
-                }
-                ?>
-                
-                <!-- Pagination -->
-                <div class="d-flex justify-content-center mt-4">
-                    <?php echo pagination($con, $statement, $limit, $page, $url='catWiseItems.php?id='.$pro_id.'&'); ?>
-                </div>
+                        <?php } ?>
+                    </div>
+
+                    <?php if ($totalPages > 1) { ?>
+                        <nav aria-label="Ads pages" class="mt-4">
+                            <ul class="pagination justify-content-center flex-wrap">
+                                <?php
+                                $baseQuery = $categoryId > 0 ? 'catWiseItems.php?id=' . $categoryId . '&amp;page=' : 'catWiseItems.php?page=';
+                                ?>
+                                <li class="page-item<?php echo $page <= 1 ? ' disabled' : ''; ?>">
+                                    <a class="page-link" href="<?php echo $baseQuery . max(1, $page - 1); ?>" aria-label="Previous page">Previous</a>
+                                </li>
+                                <?php for ($i = 1; $i <= $totalPages; $i++) { ?>
+                                    <li class="page-item<?php echo $i === $page ? ' active' : ''; ?>">
+                                        <a class="page-link" href="<?php echo $baseQuery . $i; ?>"<?php echo $i === $page ? ' aria-current="page"' : ''; ?>><?php echo $i; ?></a>
+                                    </li>
+                                <?php } ?>
+                                <li class="page-item<?php echo $page >= $totalPages ? ' disabled' : ''; ?>">
+                                    <a class="page-link" href="<?php echo $baseQuery . min($totalPages, $page + 1); ?>" aria-label="Next page">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    <?php } ?>
+                <?php } ?>
             </div>
         </div>
     </div>
 </section>
-
-<?php } else { ?>
-    <section class="py-5">
-        <div class="container-responsive">
-            <div class="alert alert-warning">
-                <h4>No category selected</h4>
-                <p>Please select a category to view products.</p>
-                <a href="index.php" class="btn btn-primary">Go to Homepage</a>
-            </div>
-        </div>
-    </section>
-<?php } ?>
-
+<?php include("include/footer.php"); ?>
 <?php include("template/scripts.php"); ?>
 </body>
-
 </html>

@@ -74,15 +74,14 @@ function manageRow(data) {
 	var	rows = '';
 	$.each( data, function( key, value ) {
 	  	rows = rows + '<tr>';
-		//rows = rows + '<td>'+value.id+'</td>';
-	  	rows = rows + '<td>'+value.firstname+'</td>';
-        rows = rows + '<td>'+value.lastname+'</td>';
-	  	rows = rows + '<td>'+value.username+'</td>';
-        rows = rows + '<td>'+value.email+'</td>';
-        rows = rows + '<td>'+value.password+'</td>';
-        rows = rows + '<td>'+value.group+'</td>';
+		//rows = rows + '<td>'+kbEsc(value.id)+'</td>';
+	  	rows = rows + '<td>'+kbEsc(value.firstname)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.lastname)+'</td>';
+	  	rows = rows + '<td>'+kbEsc(value.username)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.email)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.group)+'</td>';
 	  	rows = rows + '<td data-id="'+value.id+'">';
-        rows = rows + '<button data-toggle="modal" data-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
+        rows = rows + '<button data-bs-toggle="modal" data-bs-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
         rows = rows + '<button class="btn btn-danger remove-item">Delete</button>';
         rows = rows + '</td>';
 	  	rows = rows + '</tr>';
@@ -116,7 +115,7 @@ $(".crud-submit").click(function(e){
             $("#create-item").find("input[name='password']").val('');
             $("#create-item").find("input[name='group']").val('');
             getPageData();
-            $(".modal").modal('hide');
+            kbHideModals();
             toastr.success('Admin Created Successfully.', 'Success Alert', {timeOut: 5000});
         });
     }else{
@@ -149,18 +148,17 @@ $("body").on("click",".remove-item",function(){
 $("body").on("click",".edit-item",function(){
 
     var id = $(this).parent("td").data('id');
-    var firstname = $(this).parent("td").prev("td").prev("td").prev("td").prev("td").prev("td").prev("td").text();
-    var lastname = $(this).parent("td").prev("td").prev("td").prev("td").prev("td").prev("td").text();
-    var username = $(this).parent("td").prev("td").prev("td").prev("td").prev("td").text();
-    var email = $(this).parent("td").prev("td").prev("td").prev("td").text();
-    var password = $(this).parent("td").prev("td").prev("td").text();
+    var firstname = $(this).parent("td").prev("td").prev("td").prev("td").prev("td").prev("td").text();
+    var lastname = $(this).parent("td").prev("td").prev("td").prev("td").prev("td").text();
+    var username = $(this).parent("td").prev("td").prev("td").prev("td").text();
+    var email = $(this).parent("td").prev("td").prev("td").text();
     var group = $(this).parent("td").prev("td").text();
 
     $("#edit-item").find("input[name='firstname']").val(firstname);
     $("#edit-item").find("input[name='lastname']").val(lastname);
     $("#edit-item").find("input[name='username']").val(username);
     $("#edit-item").find("input[name='email']").val(email);
-    $("#edit-item").find("input[name='password']").val(password);
+    $("#edit-item").find("input[name='password']").val(''); // blank = keep current password
     $("#edit-item").find("input[name='group']").val(group);
     $("#edit-item").find(".edit-id").val(id);
 
@@ -180,7 +178,7 @@ $(".crud-submit-edit").click(function(e){
     var group = $("#edit-item").find("input[name='group']").val();
     var id = $("#edit-item").find(".edit-id").val();
 
-    if(firstname != '' && lastname != '' && username != '' && email != '' && password != '' && group != ''){
+    if(firstname != '' && lastname != '' && username != '' && email != '' && group != ''){
         $.ajax({
             dataType: 'json',
             type:'POST',
@@ -188,7 +186,7 @@ $(".crud-submit-edit").click(function(e){
             data:{firstname:firstname, lastname:lastname, username:username, email:email, password:password, group:group,id:id}
         }).done(function(data){
             getPageData();
-            $(".modal").modal('hide');
+            kbHideModals();
             toastr.success('Admin Updated Successfully.', 'Success Alert', {timeOut: 5000});
         });
         }else{
@@ -197,7 +195,7 @@ $(".crud-submit-edit").click(function(e){
 });
 });
 	</script>
-    <link href="css/toastr.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
     
 	
     <style type="text/css">
@@ -216,7 +214,7 @@ $(".crud-submit-edit").click(function(e){
 		            <h2>See All Admin</h2>
 		        </div>
 		        <div class="pull-right">
-				<button type="button" class="btn btn-success" data-toggle="modal" data-target="#create-item">
+				<button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#create-item">
 					  Create Admin
 				</button>
 		        </div>
@@ -233,8 +231,7 @@ $(".crud-submit-edit").click(function(e){
                         <th>Last Name</th>
 						<th>Username</th>
                         <th>Email</th>
-						<th>Password</th>
-                        <th>Group</th>
+						                        <th>Group</th>
 						
 						<th width="200px">Action</th>
 					    </tr>
@@ -252,12 +249,12 @@ $(".crud-submit-edit").click(function(e){
 		  <div class="modal-dialog" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
 		        <h4 class="modal-title" id="myModalLabel">Create Admin</h4>
 		      </div>
 
 		      <div class="modal-body">
-		      		<form data-toggle="validator" action-data="api/createAdmin.php" method="POST">
+		      		<form action-data="api/createAdmin.php" method="POST">
 
 		      			<div class="form-group">
 							<label class="control-label" for="firstname">First Name:</label>
@@ -312,12 +309,12 @@ $(".crud-submit-edit").click(function(e){
 		  <div class="modal-dialog" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
 		        <h4 class="modal-title" id="myModalLabel">Edit Admin</h4>
 		      </div>
 
 		      <div class="modal-body">
-		      		<form data-toggle="validator" action="api/updateAdmin.php" method="put">
+		      		<form action="api/updateAdmin.php" method="put">
 		      			<input type="hidden" name="id" class="edit-id">
 
 		      			<div class="form-group">
@@ -346,7 +343,7 @@ $(".crud-submit-edit").click(function(e){
 
 						<div class="form-group">
 							<label class="control-label" for="password">Password:</label>
-							<input type="password" name="password" class="form-control" data-error="Please enter password." required>
+							<input type="password" name="password" class="form-control" placeholder="Leave blank to keep current password">
 							<div class="help-block with-errors"></div>
 						</div>
                         

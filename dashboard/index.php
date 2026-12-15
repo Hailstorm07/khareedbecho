@@ -24,10 +24,10 @@ include ("api/db_config.php")
             <div>
     <ul class="breadcrumb">
         <li>
-            <a href="#">Home</a>
+            <a href="../index.php">Home</a>
         </li>
         <li>
-            <a href="#">Dashboard</a>
+            <a href="index.php">Dashboard</a>
         </li>
     </ul>
 </div>
@@ -37,7 +37,7 @@ include ("api/db_config.php")
                 <div class="col-md-12">
                     <div class="welcome-panel">
                         <div class="welcome-greeting">
-                            <h2>Welcome back, <?php echo isset($_SESSION['admin_firstname']) ? $_SESSION['admin_firstname'] : 'Admin'; ?>!</h2>
+                            <h2>Welcome back, <?php echo htmlspecialchars($_SESSION['admin_firstname'] ?? 'Admin', ENT_QUOTES, 'UTF-8'); ?>!</h2>
                             <p>Here's what's happening with your marketplace today</p>
                         </div>
                         <div class="date-time">
@@ -59,9 +59,10 @@ include ("api/db_config.php")
                             <h4>Products</h4>
                             <span class="stats-number">
                                 <?php
-                                    $sql='SELECT * FROM product';
+                                    $sql='SELECT COUNT(*) AS c FROM product';
 						$result = $con->query($sql);
-						$count = mysqli_num_rows($result);
+						$row = $result ? $result->fetch_assoc() : null;
+						$count = $row ? (int) $row['c'] : 0;
 						echo $count;
                                 ?>
                             </span>
@@ -69,7 +70,7 @@ include ("api/db_config.php")
                                 <div class="progress">
                                     <div class="progress-bar" role="progressbar" style="width: <?php echo min($count, 100); ?>%" aria-valuenow="<?php echo $count; ?>" aria-valuemin="0" aria-valuemax="100"></div>
                                 </div>
-                                <span class="stats-progress-text"><?php echo $count > 0 ? '+' . rand(1, 5) . ' today' : 'No new products'; ?></span>
+                                <span class="stats-progress-text">Total listed products</span>
                             </div>
                         </div>
                         <a href="product.php" class="stats-link">
@@ -88,9 +89,10 @@ include ("api/db_config.php")
                             <h4>Categories</h4>
                             <span class="stats-number">
                                 <?php
-                                    $sql='SELECT * FROM Category';
+                                    $sql='SELECT COUNT(*) AS c FROM category';
 						$result = $con->query($sql);
-						$count = mysqli_num_rows($result);
+						$row = $result ? $result->fetch_assoc() : null;
+						$count = $row ? (int) $row['c'] : 0;
 						echo $count;
                                 ?>
                             </span>
@@ -98,7 +100,7 @@ include ("api/db_config.php")
                                 <div class="progress">
                                     <div class="progress-bar" role="progressbar" style="width: <?php echo min($count * 10, 100); ?>%" aria-valuenow="<?php echo $count; ?>" aria-valuemin="0" aria-valuemax="10"></div>
                                 </div>
-                                <span class="stats-progress-text">Last updated <?php echo rand(1, 5); ?> days ago</span>
+                                <span class="stats-progress-text">Total categories</span>
                             </div>
                         </div>
                         <a href="manageCategory.php" class="stats-link">
@@ -117,9 +119,10 @@ include ("api/db_config.php")
                             <h4>Users</h4>
                             <span class="stats-number">
                                 <?php
-                                    $sql='SELECT * FROM users';
+                                    $sql='SELECT COUNT(*) AS c FROM users';
 						$result = $con->query($sql);
-						$count = mysqli_num_rows($result);
+						$row = $result ? $result->fetch_assoc() : null;
+						$count = $row ? (int) $row['c'] : 0;
 						echo $count;
                                 ?>
                             </span>
@@ -127,7 +130,7 @@ include ("api/db_config.php")
                                 <div class="progress">
                                     <div class="progress-bar" role="progressbar" style="width: <?php echo min($count/10, 100); ?>%" aria-valuenow="<?php echo $count; ?>" aria-valuemin="0" aria-valuemax="100"></div>
                                 </div>
-                                <span class="stats-progress-text"><?php echo rand(1, 3); ?> new registrations today</span>
+                                <span class="stats-progress-text">Total registered users</span>
                             </div>
                         </div>
                         <a href="manageUser.php" class="stats-link">
@@ -146,9 +149,10 @@ include ("api/db_config.php")
                             <h4>Areas</h4>
                             <span class="stats-number">
                                 <?php
-                                    $sql='SELECT * FROM area';
+                                    $sql='SELECT COUNT(*) AS c FROM area';
 						$result = $con->query($sql);
-						$count = mysqli_num_rows($result);
+						$row = $result ? $result->fetch_assoc() : null;
+						$count = $row ? (int) $row['c'] : 0;
 						echo $count;
                                 ?>
                             </span>
@@ -177,9 +181,10 @@ include ("api/db_config.php")
                         <h4>Admins</h4>
                         <span class="stats-number">
                             <?php
-                                $sql='SELECT * FROM admin';
+                                $sql='SELECT COUNT(*) AS c FROM admin';
 						$result = $con->query($sql);
-						$count = mysqli_num_rows($result);
+						$row = $result ? $result->fetch_assoc() : null;
+						$count = $row ? (int) $row['c'] : 0;
 						echo $count;
                             ?>
                         </span>
@@ -187,7 +192,7 @@ include ("api/db_config.php")
                             <div class="progress">
                                 <div class="progress-bar" role="progressbar" style="width: <?php echo min($count * 20, 100); ?>%" aria-valuenow="<?php echo $count; ?>" aria-valuemin="0" aria-valuemax="5"></div>
                             </div>
-                            <span class="stats-progress-text">Last login: <?php echo date('M d, H:i'); ?></span>
+                            <span class="stats-progress-text">Total admin accounts</span>
                         </div>
                     </div>
                     <a href="manageAdmin.php" class="stats-link">
@@ -232,83 +237,19 @@ include ("api/db_config.php")
                 </div>
     </div>
 	
-            <!-- Recent Activity & System Status -->
+            <!-- Manage -->
             <div class="row">
-                <!-- Recent Activity -->
-                <div class="col-md-8">
+                <div class="col-md-12">
                     <div class="panel panel-primary">
                         <div class="panel-heading">
-                            <h3 class="panel-title"><i class="glyphicon glyphicon-time"></i> Recent Activity</h3>
+                            <h3 class="panel-title"><i class="glyphicon glyphicon-list"></i> Manage</h3>
                         </div>
                         <div class="panel-body">
-                            <div class="activity-feed">
-                                <?php
-                                // Sample recent activity - in real implementation, fetch from database
-                                $activities = [
-                                    ['type' => 'user', 'action' => 'New user registered', 'time' => '10 minutes ago'],
-                                    ['type' => 'product', 'action' => 'New product listed', 'time' => '35 minutes ago'],
-                                    ['type' => 'admin', 'action' => 'Category updated', 'time' => '2 hours ago'],
-                                    ['type' => 'product', 'action' => 'Product marked as sold', 'time' => '4 hours ago'],
-                                    ['type' => 'user', 'action' => 'User account verified', 'time' => '5 hours ago'],
-                                ];
-
-                                foreach ($activities as $activity):
-                                ?>
-                                <div class="activity-item">
-                                    <div class="activity-icon <?php echo $activity['type']; ?>">
-                                        <i class="glyphicon glyphicon-<?php 
-                                            echo $activity['type'] == 'user' ? 'user' : 
-                                                ($activity['type'] == 'product' ? 'shopping-cart' : 'cog'); 
-                                        ?>"></i>
-                                    </div>
-                                    <div class="activity-content">
-                                        <span class="activity-text"><?php echo $activity['action']; ?></span>
-                                        <span class="activity-time"><?php echo $activity['time']; ?></span>
-                                    </div>
-                                </div>
-                                <?php endforeach; ?>
-                            </div>
-                            <div class="text-center mt-3">
-                                <a href="#" class="btn btn-sm btn-primary">View All Activity</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- System Status -->
-                <div class="col-md-4">
-                    <div class="panel panel-primary">
-                        <div class="panel-heading">
-                            <h3 class="panel-title"><i class="glyphicon glyphicon-dashboard"></i> System Status</h3>
-                        </div>
-                        <div class="panel-body">
-                            <div class="system-status">
-                                <div class="status-item">
-                                    <span class="status-label">Server Load</span>
-                                    <div class="progress">
-                                        <div class="progress-bar progress-bar-success" role="progressbar" style="width: 25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">25%</div>
-                                    </div>
-                                </div>
-                                <div class="status-item">
-                                    <span class="status-label">Memory Usage</span>
-                                    <div class="progress">
-                                        <div class="progress-bar progress-bar-info" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">60%</div>
-                                    </div>
-                                </div>
-                                <div class="status-item">
-                                    <span class="status-label">Storage</span>
-                                    <div class="progress">
-                                        <div class="progress-bar progress-bar-warning" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">75%</div>
-                                    </div>
-                                </div>
-                                <div class="status-item">
-                                    <span class="status-label">Last Backup</span>
-                                    <span class="status-value">Today, <?php echo date('h:i A', strtotime('-4 hours')); ?></span>
-                                </div>
-                                <div class="status-item">
-                                    <span class="status-label">System Version</span>
-                                    <span class="status-value">Khareed Becho v2.1.3</span>
-                                </div>
+                            <div class="quick-actions">
+                                <a href="manageSubcategory.php" class="quick-action-btn"><span>Subcategories</span></a>
+                                <a href="manageSubarea.php" class="quick-action-btn"><span>Subareas</span></a>
+                                <a href="create-admin.php" class="quick-action-btn"><span>Create Admin</span></a>
+                                <a href="user-reports.php" class="quick-action-btn"><span>User Reports</span></a>
                             </div>
                         </div>
                     </div>
@@ -643,18 +584,10 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-// Refresh stats button
+// Refresh stats button: reload so counts are re-read from the database.
 document.getElementById('refresh-stats').addEventListener('click', function(e) {
     e.preventDefault();
-    // Simulate loading
-    const refreshIcon = this.querySelector('i');
-    refreshIcon.classList.add('spin-animation');
-    
-    // In a real implementation, this would make an AJAX call to refresh the stats
-    setTimeout(() => {
-        refreshIcon.classList.remove('spin-animation');
-        alert('Statistics refreshed!');
-    }, 1500);
+    window.location.reload();
 });
 
 // Add spin animation

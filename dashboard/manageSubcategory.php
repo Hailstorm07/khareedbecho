@@ -1,4 +1,6 @@
-<?php require('admin-header.php'); 
+<?php
+require_once "../function/admin_auth.php"; // Security check
+ require('admin-header.php'); 
 require "api/db_config.php";
 ?>
 
@@ -142,9 +144,8 @@ function changePagination(pageId){
            success: function(result){
 			   //alert(result);
 			   if(result == "No Data Found"){
-				   //var currentpagenumber = $("#pagenumber").text();
-				   //alert($("#pagenum").text());
-				   changePagination($("#pagenum").text() - 1);
+				   if (parseInt(pageId, 10) > 1) { changePagination(parseInt(pageId, 10) - 1); }
+				   else { $("#pageData").html('<p>No records yet.</p>'); }
 				   return;
 				   }
            //$(".flash").hide();
@@ -191,9 +192,9 @@ function changePagination(pageId){
     <td><!--<input class="clstext" type="text" id="catid" name="catid" placeholder="Category ID" required/>-->
      <select id="catId" class="fieldsz">
 								<option value="-1" selected>Select Category</option>  <?php
-								$result = $con->query("select * from category");
+								$result = $con->query("SELECT id, categoryname FROM category ORDER BY categoryname ASC");
 								while($row = $result->fetch_array()){
-									echo "<option value=".$row['id'].">".$row['categoryname']."</option>";
+									echo '<option value="' . (int) $row['id'] . '">' . htmlspecialchars($row['categoryname'], ENT_QUOTES, 'UTF-8') . '</option>';
 									}
 								
 								?>

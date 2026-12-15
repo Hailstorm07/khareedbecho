@@ -1,0 +1,132 @@
+/* Profile page styles for KhareedBecho.
+   profile.php references this file; it previously did not exist (404).
+   Variables fall back to brand values if modern.css is not loaded. */
+
+.profile-page, .profile-container {
+    padding: 2rem 0 3rem;
+}
+
+.profile-card, .profile-header-card {
+    background-color: var(--surface, #ffffff);
+    border: 1px solid var(--border, #d9d4e8);
+    border-radius: var(--border-radius-lg, 16px);
+    box-shadow: var(--shadow, 0 4px 14px rgba(55, 0, 179, 0.10));
+    padding: 1.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.profile-avatar, .profile-picture, .avatar, img.profile-avatar {
+    width: 120px;
+    height: 120px;
+    max-width: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto 1rem;
+    border: 4px solid var(--primary-tint, #efe6ff);
+    background-color: var(--primary-tint, #efe6ff);
+}
+
+.profile-name {
+    color: var(--text, #212121);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.profile-username, .profile-email, .profile-meta {
+    color: var(--muted, #595959);
+    margin-bottom: 0.25rem;
+    overflow-wrap: break-word;
+}
+
+.profile-section, .profile-form-card, .my-ads-card {
+    background-color: var(--surface, #ffffff);
+    border: 1px solid var(--border, #d9d4e8);
+    border-radius: var(--border-radius-lg, 16px);
+    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.12));
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-section h3, .profile-section h4,
+.profile-form-card h3, .my-ads-card h3 {
+    color: var(--primary-dark, #3700b3);
+    margin-bottom: 1rem;
+}
+
+.profile-page .form-control, .profile-form .form-control {
+    min-height: 44px;
+    border: 1px solid var(--border, #d9d4e8);
+    border-radius: var(--radius, 8px);
+    padding: 0.6rem 1rem;
+    color: var(--text, #212121);
+}
+
+.profile-page .form-control:focus, .profile-form .form-control:focus {
+    border-color: var(--primary, #5000c9);
+    box-shadow: 0 0 0 0.2rem rgba(80, 0, 201, 0.22);
+    outline: none;
+}
+
+.profile-page .btn-primary, .profile-form .btn-primary {
+    background-color: var(--primary, #5000c9);
+    border-color: var(--primary, #5000c9);
+    color: #ffffff;
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    font-weight: 600;
+    border-radius: var(--radius, 8px);
+}
+
+.profile-page .btn-primary:hover, .profile-page .btn-primary:focus,
+.profile-form .btn-primary:hover, .profile-form .btn-primary:focus {
+    background-color: var(--primary-dark, #3700b3);
+    border-color: var(--primary-dark, #3700b3);
+    color: #ffffff;
+}
+
+.profile-page :focus-visible, .profile-form :focus-visible {
+    outline: 3px solid var(--primary, #5000c9);
+    outline-offset: 2px;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+    text-align: center;
+}
+
+.profile-stat {
+    background-color: var(--primary-tint, #efe6ff);
+    border-radius: var(--radius, 8px);
+    padding: 1rem 0.5rem;
+}
+
+.profile-stat .stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary, #5000c9);
+}
+
+.profile-stat .stat-label {
+    font-size: 0.85rem;
+    color: var(--muted, #595959);
+}
+
+@media (max-width: 575.98px) {
+    .profile-avatar, .profile-picture, .avatar, img.profile-avatar {
+        width: 96px;
+        height: 96px;
+    }
+    .profile-card, .profile-section, .profile-form-card, .my-ads-card {
+        padding: 1.25rem 1rem;
+    }
+    .profile-page .btn, .profile-form .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}

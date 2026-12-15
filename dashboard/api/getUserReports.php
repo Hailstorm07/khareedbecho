@@ -1,177 +1,131 @@
 <?php
-// Include database configuration
-require_once 'db_config.php';
+require 'db_config.php';
 
-// Set headers for JSON response
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST');
-header('Access-Control-Allow-Headers: Content-Type');
+/**
+ * User reports. Joins use the real users schema
+ * (id, name, username, email, profile_picture, usertype,
+ *  registrationdate, blocked) - there is no users.status column.
+ * If the user_reports table does not exist yet, returns an honest
+ * empty result (with the real blocked-user count) instead of erroring.
+ */
+$page       = isset($_GET['page']) ? max(1, (int) $_GET['page']) : 1;
+$limit      = isset($_GET['limit']) ? max(1, min(100, (int) $_GET['limit'])) : 10;
+$status     = $_GET['status'] ?? 'all';
+$reportType = $_GET['report_type'] ?? 'all';
+$search     = trim($_GET['search'] ?? '');
+$offset     = ($page - 1) * $limit;
 
-// Initialize response array
-$response = [
-    'status' => 'error',
-    'message' => 'An error occurred',
-    'data' => [],
-    'pagination' => [],
-    'stats' => []
-];
+$blockedRow = kb_fetch_one($con, "SELECT COUNT(*) AS blocked FROM users WHERE blocked = 'Y'");
+$blockedCount = (int) ($blockedRow['blocked'] ?? 0);
+$emptyStats = ['total' => 0, 'pending' => 0, 'investigating' => 0, 'resolved' => 0, 'dismissed' => 0, 'blocked' => $blockedCount];
 
-try {
-    // Get request parameters
-    $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
-    $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 10;
-    $status = isset($_GET['status']) ? $_GET['status'] : 'all';
-    $reportType = isset($_GET['report_type']) ? $_GET['report_type'] : 'all';
-    $search = isset($_GET['search']) ? $_GET['search'] : '';
-    
-    // Calculate offset for pagination
-    $offset = ($page - 1) * $limit;
-    
-    // Base query for counting total records
-    $countQuery = "SELECT COUNT(*) as total FROM user_reports";
-    
-    // Base query for fetching reports
-    $query = "SELECT ur.*, 
-              u1.user_id as reported_user_id, u1.username as reported_username, u1.email as reported_email, u1.profile_image as reported_user_image, u1.user_type as reported_user_type, u1.registration_date as reported_user_reg_date,
-              u2.user_id as reporter_id, u2.username as reporter_username, u2.email as reporter_email, u2.profile_image as reporter_image
-              FROM user_reports ur
-              LEFT JOIN users u1 ON ur.reported_user_id = u1.user_id
-              LEFT JOIN users u2 ON ur.reporter_id = u2.user_id";
-    
-    // Add filters
-    $whereClause = [];
-    $params = [];
-    
-    if ($status !== 'all') {
-        $whereClause[] = "ur.status = ?";
-        $params[] = $status;
-    }
-    
-    if ($reportType !== 'all') {
-        $whereClause[] = "ur.report_type = ?";
-        $params[] = $reportType;
-    }
-    
-    if (!empty($search)) {
-        $whereClause[] = "(u1.username LIKE ? OR u1.email LIKE ? OR u2.username LIKE ? OR u2.email LIKE ? OR ur.report_id LIKE ?)";
-        $searchParam = "%$search%";
-        $params[] = $searchParam;
-        $params[] = $searchParam;
-        $params[] = $searchParam;
-        $params[] = $searchParam;
-        $params[] = $searchParam;
-    }
-    
-    // Combine where clauses if any
-    if (!empty($whereClause)) {
-        $whereString = implode(' AND ', $whereClause);
-        $countQuery .= " WHERE $whereString";
-        $query .= " WHERE $whereString";
-    }
-    
-    // Add order by and limit
-    $query .= " ORDER BY ur.report_date DESC LIMIT ?, ?";
-    $params[] = $offset;
-    $params[] = $limit;
-    
-    // Prepare and execute count query
-    $countStmt = $conn->prepare($countQuery);
-    
-    // Bind parameters for count query if any
-    if (!empty($params)) {
-        $countTypes = str_repeat('s', count($params) - 2); // All are strings except offset and limit
-        $countStmt->bind_param($countTypes, ...array_slice($params, 0, count($params) - 2));
-    }
-    
-    $countStmt->execute();
-    $countResult = $countStmt->get_result();
-    $totalRecords = $countResult->fetch_assoc()['total'];
-    
-    // Prepare and execute main query
-    $stmt = $conn->prepare($query);
-    
-    // Bind parameters for main query
-    if (!empty($params)) {
-        $types = str_repeat('s', count($params) - 2) . 'ii'; // All are strings except offset and limit which are integers
-        $stmt->bind_param($types, ...$params);
-    }
-    
-    $stmt->execute();
-    $result = $stmt->get_result();
-    
-    // Fetch all reports
-    $reports = [];
-    while ($row = $result->fetch_assoc()) {
-        // Format the report data
-        $reports[] = [
-            'id' => $row['report_id'],
-            'reported_user_id' => $row['reported_user_id'],
-            'user_name' => $row['reported_username'],
-            'user_email' => $row['reported_email'],
-            'user_avatar' => $row['reported_user_image'] ? 'img/avatars/' . $row['reported_user_image'] : 'img/avatars/default.jpg',
-            'user_type' => $row['reported_user_type'],
-            'user_reg_date' => $row['reported_user_reg_date'],
-            'reporter_id' => $row['reporter_id'],
-            'reporter_name' => $row['reporter_username'],
-            'reporter_email' => $row['reporter_email'],
-            'reporter_avatar' => $row['reporter_image'] ? 'img/avatars/' . $row['reporter_image'] : 'img/avatars/default.jpg',
-            'reason' => $row['report_type'],
-            'description' => $row['description'],
-            'date' => date('Y-m-d', strtotime($row['report_date'])),
-            'status' => $row['status'],
-            'evidence' => json_decode($row['evidence'], true) ?: [],
-            'admin_notes' => $row['admin_notes']
-        ];
-    }
-    
-    // Get report statistics
-    $statsQuery = "SELECT 
-                    COUNT(*) as total,
-                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
-                    SUM(CASE WHEN status = 'investigating' THEN 1 ELSE 0 END) as investigating,
-                    SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) as resolved,
-                    SUM(CASE WHEN status = 'dismissed' THEN 1 ELSE 0 END) as dismissed
-                  FROM user_reports";
-    
-    $statsStmt = $conn->prepare($statsQuery);
-    $statsStmt->execute();
-    $statsResult = $statsStmt->get_result();
-    $stats = $statsResult->fetch_assoc();
-    
-    // Get count of blocked users
-    $blockedQuery = "SELECT COUNT(*) as blocked FROM users WHERE status = 'blocked'";
-    $blockedStmt = $conn->prepare($blockedQuery);
-    $blockedStmt->execute();
-    $blockedResult = $blockedStmt->get_result();
-    $blockedCount = $blockedResult->fetch_assoc()['blocked'];
-    
-    // Add blocked count to stats
-    $stats['blocked'] = $blockedCount;
-    
-    // Calculate pagination
-    $totalPages = ceil($totalRecords / $limit);
-    $pagination = [
-        'current_page' => $page,
-        'total_pages' => $totalPages,
-        'total_records' => $totalRecords,
-        'records_per_page' => $limit
-    ];
-    
-    // Set success response
-    $response = [
+$tableRow = kb_fetch_one(
+    $con,
+    "SELECT COUNT(*) AS c FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_reports'"
+);
+if (!$tableRow || (int) $tableRow['c'] === 0) {
+    kb_json([
         'status' => 'success',
-        'message' => 'Reports retrieved successfully',
-        'data' => $reports,
-        'pagination' => $pagination,
-        'stats' => $stats
-    ];
-    
-} catch (Exception $e) {
-    // Set error response
-    $response['message'] = 'Error: ' . $e->getMessage();
+        'message' => 'No user_reports table exists yet; no reports to show.',
+        'data' => [],
+        'pagination' => ['current_page' => $page, 'total_pages' => 0, 'total_records' => 0, 'records_per_page' => $limit],
+        'stats' => $emptyStats,
+    ]);
 }
 
-// Return JSON response
-echo json_encode($response);
-?>
+$where = [];
+$types = '';
+$params = [];
+if ($status !== 'all') {
+    $where[] = 'ur.status = ?';
+    $types .= 's';
+    $params[] = $status;
+}
+if ($reportType !== 'all') {
+    $where[] = 'ur.report_type = ?';
+    $types .= 's';
+    $params[] = $reportType;
+}
+if ($search !== '') {
+    $where[] = '(u1.name LIKE ? OR u1.username LIKE ? OR u1.email LIKE ? OR u2.name LIKE ? OR u2.username LIKE ? OR u2.email LIKE ?)';
+    $like = '%' . $search . '%';
+    $types .= 'ssssss';
+    array_push($params, $like, $like, $like, $like, $like, $like);
+}
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$joins = 'FROM user_reports ur
+          LEFT JOIN users u1 ON ur.reported_user_id = u1.id
+          LEFT JOIN users u2 ON ur.reporter_id = u2.id';
+
+try {
+    $totalRow = kb_fetch_one($con, "SELECT COUNT(*) AS total $joins$whereSql", $types, $params);
+    $rows = kb_fetch_all(
+        $con,
+        "SELECT ur.report_id, ur.reported_user_id, ur.reporter_id, ur.report_type, ur.description,
+                ur.report_date, ur.status, ur.evidence, ur.admin_notes,
+                u1.name AS reported_name, u1.username AS reported_username, u1.email AS reported_email,
+                u1.profile_picture AS reported_image, u1.usertype AS reported_user_type,
+                u1.registrationdate AS reported_reg_date, u1.blocked AS reported_blocked,
+                u2.name AS reporter_name, u2.username AS reporter_username, u2.email AS reporter_email,
+                u2.profile_picture AS reporter_image
+         $joins$whereSql
+         ORDER BY ur.report_date DESC LIMIT ? OFFSET ?",
+        $types . 'ii',
+        array_merge($params, [$limit, $offset])
+    );
+    $stats = kb_fetch_one(
+        $con,
+        "SELECT COUNT(*) AS total,
+                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                SUM(CASE WHEN status = 'investigating' THEN 1 ELSE 0 END) AS investigating,
+                SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) AS resolved,
+                SUM(CASE WHEN status = 'dismissed' THEN 1 ELSE 0 END) AS dismissed
+         FROM user_reports"
+    );
+} catch (mysqli_sql_exception $e) {
+    kb_json(['status' => 'error', 'message' => 'Reports data unavailable', 'data' => []], 500);
+}
+
+$data = array_map(function ($row) {
+    return [
+        'id' => $row['report_id'],
+        'reported_user_id' => $row['reported_user_id'],
+        'user_name' => $row['reported_name'] ?? $row['reported_username'],
+        'user_email' => $row['reported_email'],
+        'user_avatar' => $row['reported_image'],
+        'user_type' => $row['reported_user_type'],
+        'user_reg_date' => $row['reported_reg_date'],
+        'user_blocked' => $row['reported_blocked'],
+        'reporter_id' => $row['reporter_id'],
+        'reporter_name' => $row['reporter_name'] ?? $row['reporter_username'],
+        'reporter_email' => $row['reporter_email'],
+        'reporter_avatar' => $row['reporter_image'],
+        'reason' => $row['report_type'],
+        'description' => $row['description'],
+        'date' => $row['report_date'] ? date('Y-m-d', strtotime($row['report_date'])) : null,
+        'status' => $row['status'],
+        'evidence' => json_decode($row['evidence'] ?? '', true) ?: [],
+        'admin_notes' => $row['admin_notes'],
+    ];
+}, $rows);
+
+$total = (int) ($totalRow['total'] ?? 0);
+kb_json([
+    'status' => 'success',
+    'message' => 'Reports retrieved successfully',
+    'data' => $data,
+    'pagination' => [
+        'current_page' => $page,
+        'total_pages' => $limit > 0 ? (int) ceil($total / $limit) : 0,
+        'total_records' => $total,
+        'records_per_page' => $limit,
+    ],
+    'stats' => [
+        'total' => (int) ($stats['total'] ?? 0),
+        'pending' => (int) ($stats['pending'] ?? 0),
+        'investigating' => (int) ($stats['investigating'] ?? 0),
+        'resolved' => (int) ($stats['resolved'] ?? 0),
+        'dismissed' => (int) ($stats['dismissed'] ?? 0),
+        'blocked' => $blockedCount,
+    ],
+]);

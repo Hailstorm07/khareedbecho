@@ -1,5 +1,5 @@
 <?php
-
+require_once "../function/admin_auth.php"; // Security check
 include("admin-header.php");
 ?>
 
@@ -64,15 +64,15 @@ function manageRow(data) {
 	var	rows = '';
 	$.each( data, function( key, value ) {
 	  	rows = rows + '<tr>';
-		//rows = rows + '<td>'+value.id+'</td>';
-	  	rows = rows + '<td>'+value.title+'</td>';
-        rows = rows + '<td>'+value.description+'</td>';
-	  	rows = rows + '<td>'+value.user_id+'</td>';
-        rows = rows + '<td>'+value.areaid+'</td>';
-        rows = rows + '<td>'+value.categoryid+'</td>';
-        rows = rows + '<td>'+value.subcategoryid+'</td>';
+		//rows = rows + '<td>'+kbEsc(value.id)+'</td>';
+	  	rows = rows + '<td>'+kbEsc(value.title)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.description)+'</td>';
+	  	rows = rows + '<td>'+kbEsc(value.user_id)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.areaid)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.categoryid)+'</td>';
+        rows = rows + '<td>'+kbEsc(value.subcategoryid)+'</td>';
 	  	rows = rows + '<td data-id="'+value.id+'">';
-        rows = rows + '<button data-toggle="modal" data-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
+        rows = rows + '<button data-bs-toggle="modal" data-bs-target="#edit-item" class="btn btn-primary edit-item">Edit</button> ';
         rows = rows + '<button class="btn btn-danger remove-item">Delete</button>';
         rows = rows + '</td>';
 	  	rows = rows + '</tr>';
@@ -80,42 +80,6 @@ function manageRow(data) {
 
 	$("tbody").html(rows);
 }
-
-/* Create new Item */
-$(".crud-submit").click(function(e){
-   // e.preventDefault();
-    var form_action = $("#create-item").find("form").attr("action-data");
-	var title = $("#create-item").find("input[name='title']").val();
-    var description = $("#create-item").find("input[name='description']").val();
-    var user_id = $("#create-item").find("input[name='user_id']").val();
-    var areaid = $("#create-item").find("input[name='areaid']").val();
-    var categoryid = $("#create-item").find("input[name='categoryid']").val();
-    var password = $("#create-item").find("input[name='password']").val();
-    
-
-    if(title != '' && description != '' && user_id != '' && areaid != '' && categoryid != '' && subcategoryid != ''){
-        $.ajax({
-            dataType: 'json',
-            type:'POST',
-            url:form_action,
-            data:{title:title, description:description, user_id:user_id, areaid:areaid, categoryid:categoryid, subcategoryid:subcategoryid}
-        }).done(function(data){
-            $("#create-item").find("input[name='title']").val('');
-            $("#create-item").find("input[name='description']").val('');
-            $("#create-item").find("input[name='user_id']").val('');
-            $("#create-item").find("input[name='areaid']").val('');
-            $("#create-item").find("input[name='categoryid']").val('');
-            $("#create-item").find("input[name='subcategoryid']").val('');
-            getPageData();
-            $(".modal").modal('hide');
-            toastr.success('Product Created Successfully.', 'Success Alert', {timeOut: 5000});
-        });
-    }else{
-        alert('You are missing any field.')
-    }
-
-
-});
 
 /* Remove Item */
 $("body").on("click",".remove-item",function(){
@@ -179,7 +143,7 @@ $(".crud-submit-edit").click(function(e){
             data:{title:title, description:description, user_id:user_id, areaid:areaid, categoryid:categoryid, subcategoryid:subcategoryid,id:id}
         }).done(function(data){
             getPageData();
-            $(".modal").modal('hide');
+            kbHideModals();
             toastr.success('Product Updated Successfully.', 'Success Alert', {timeOut: 5000});
         });
         }else{
@@ -188,7 +152,7 @@ $(".crud-submit-edit").click(function(e){
 });
 });
 	</script>
-    <link href="css/toastr.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
     
 	
     <style type="text/css">
@@ -207,7 +171,7 @@ $(".crud-submit-edit").click(function(e){
 		            <h2>See All Product</h2>
 		        </div>
 		        <div class="pull-right">
-				<!--<button type="button" class="btn btn-success" data-toggle="modal" data-target="#create-item">
+				<!--<button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#create-item">
 					  Add Product
 				</button>-->
 		        </div>
@@ -237,78 +201,17 @@ $(".crud-submit-edit").click(function(e){
 		<ul id="pagination" class="pagination-sm"></ul>
 			  </div>
 	  </div>
-<!--
-	    <!-- Create Item Modal -->
-		<div class="modal fade" id="create-item" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-		  <div class="modal-dialog" role="document">
-		    <div class="modal-content">
-		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
-		        <h4 class="modal-title" id="myModalLabel">Create Admin</h4>
-		      </div>
-
-		      <div class="modal-body">
-		      		<form data-toggle="validator" action-data="api/createAdmin.php" method="POST">
-
-		      			<div class="form-group">
-							<label class="control-label" for="firstname">First Name:</label>
-							<input type="text" name="firstname" class="form-control" data-error="Please enter firstname." required />
-							<div class="help-block with-errors"></div>
-						</div>
-                        
-                        <div class="form-group">
-							<label class="control-label" for="lastname">Last Name:</label>
-							<input type="text" name="lastname" class="form-control" data-error="Please enter lastname." required />
-							<div class="help-block with-errors"></div>
-						</div>
-
-						<div class="form-group">
-							<label class="control-label" for="username">Username:</label>
-							<input type="text" name="username" class="form-control" data-error="Please enter Username." required>
-							<div class="help-block with-errors"></div>
-						</div>
-                        
-                        <div class="form-group">
-							<label class="control-label" for="email">Email:</label>
-							<input type="text" name="email" class="form-control" data-error="Please enter email." required/>
-							<div class="help-block with-errors"></div>
-						</div>
-
-						<div class="form-group">
-							<label class="control-label" for="password">Password:</label>
-							<input type="password" name="password" class="form-control" data-error="Please enter password." required>
-							<div class="help-block with-errors"></div>
-						</div>
-                        
-                        <div class="form-group">
-							<label class="control-label" for="group">Group:</label>
-							<input type="text" name="group" class="form-control" data-error="Please enter group." required/>
-							<div class="help-block with-errors"></div>
-						</div>
-
-						<div class="form-group">
-							<button type="submit" class="btn crud-submit btn-success">Submit</button>
-						</div>
-
-		      		</form>
-
-		      </div>
-		    </div>
-
-		  </div>
-		</div>
-
 		 <!-- Edit Item Modal -->
 		<div class="modal fade" id="edit-item" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
 		  <div class="modal-dialog" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
-		        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
 		        <h4 class="modal-title" id="myModalLabel">Edit Product</h4>
 		      </div>
 
 		      <div class="modal-body">
-		      		<form data-toggle="validator" action="api/updateProduct.php" method="put">
+		      		<form action="api/updateProduct.php" method="put">
 		      			<input type="hidden" name="id" class="edit-id">
 
 		      			<div class="form-group">

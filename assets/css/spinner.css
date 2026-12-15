@@ -1,5 +1,5 @@
 /**
- * KhareedBecho Loading Spinner
+ * KhareedBecho Loading Spinner (brand purple)
  */
 
 .kb-spinner-container {
@@ -18,10 +18,10 @@
 .kb-spinner {
   width: 50px;
   height: 50px;
-  border: 5px solid rgba(74, 111, 255, 0.2);
+  border: 5px solid rgba(80, 0, 201, 0.2);
   border-radius: 50%;
-  border-top-color: #4A6FFF;
-  border-bottom-color: #9543FF;
+  border-top-color: var(--primary, #5000c9);
+  border-bottom-color: var(--primary-light, #9e67e0);
   animation: kb-spinner 1.2s ease-in-out infinite;
 }
 
@@ -29,6 +29,8 @@
   position: absolute;
   width: 60px;
   height: 60px;
+  max-height: 60px;
+  object-fit: contain;
   animation: kb-spinner-pulse 2s ease-in-out infinite;
 }
 
@@ -80,10 +82,15 @@
 .kb-loading-text {
   margin-top: 20px;
   font-size: 16px;
-  color: #4A6FFF;
   font-weight: bold;
-  background: linear-gradient(135deg, #4A6FFF, #9543FF);
+  background: linear-gradient(135deg, var(--primary, #5000c9), var(--primary-dark, #3700b3));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-} 
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-spinner, .kb-spinner-logo {
+    animation: none;
+  }
+}

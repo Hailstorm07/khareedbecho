@@ -80,7 +80,7 @@ function verify_csrf_token($token, $form_name = 'default') {
  */
 function csrf_token_field($form_name = 'default') {
     $token = generate_csrf_token($form_name);
-    return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars($token) . '">';
+    return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars($token, ENT_QUOTES, 'UTF-8') . '">';
 }
 
 /**
@@ -94,21 +94,24 @@ function check_csrf_token($form_name = 'default') {
     if (!isset($_POST['csrf_token'])) {
         log_security_event('CSRF token missing in form submission', [
             'form' => $form_name,
-            'ip' => $_SERVER['REMOTE_ADDR'],
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? ''),
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown'
         ]);
         return false;
     }
     
-    // Verify the token
+    // Verify the token (must be a string; an array value would TypeError)
     $token = $_POST['csrf_token'];
+    if (!is_string($token)) {
+        return false;
+    }
     $result = verify_csrf_token($token, $form_name);
     
     // Log failed CSRF validation
     if (!$result) {
         log_security_event('CSRF token validation failed', [
             'form' => $form_name,
-            'ip' => $_SERVER['REMOTE_ADDR'],
+            'ip' => ($_SERVER['REMOTE_ADDR'] ?? ''),
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
             'submitted_token' => $token
         ]);
@@ -137,7 +140,7 @@ function log_security_event($message, $data = []) {
     // Format the log entry
     $timestamp = date('Y-m-d H:i:s');
     $user_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 'Not logged in';
-    $ip = $_SERVER['REMOTE_ADDR'];
+    $ip = ($_SERVER['REMOTE_ADDR'] ?? '');
     
     $log_entry = "[{$timestamp}] [{$ip}] [User: {$user_id}] {$message}";
     
@@ -165,7 +168,7 @@ function sanitize_input($input) {
     }
     
     // Convert special characters to HTML entities
-    return htmlspecialchars($input, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string)($input ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
 /**
@@ -278,8 +281,12 @@ function validate_file_upload($file, $allowed_types, $max_size = 5242880) { // D
         }
     }
     
+    if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+        return ['error' => 'Invalid file upload.'];
+    }
+
     // Check file size
-    if ($file['size'] > $max_size) {
+    if (!isset($file['size']) || $file['size'] <= 0 || $file['size'] > $max_size) {
         return ['error' => 'File size exceeds the maximum allowed size of ' . formatBytes($max_size) . '.'];
     }
     
@@ -287,22 +294,17 @@ function validate_file_upload($file, $allowed_types, $max_size = 5242880) { // D
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime_type = $finfo->file($file['tmp_name']);
     
-    if (!in_array($mime_type, $allowed_types)) {
-        return ['error' => 'File type not allowed. Allowed types: ' . implode(', ', $allowed_types)];
+    if (!is_string($mime_type) || !in_array($mime_type, $allowed_types, true)) {
+        return ['error' => 'File type not allowed.'];
     }
-    
-    // Ensure the file has the correct extension for its MIME type
-    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    $valid_extensions = get_extensions_for_mime_type($mime_type);
-    
-    if (!in_array($extension, $valid_extensions)) {
-        return ['error' => 'File extension does not match its content.'];
-    }
-    
-    // Additional check for images
+
+    // The original filename/extension is never trusted; callers must derive
+    // the stored extension from this validated MIME type (see
+    // handleSafeImageUpload in profile_upload.php). SVG is not accepted as
+    // an image upload because it can carry script.
     if (strpos($mime_type, 'image/') === 0) {
-        // Verify it's a valid image
-        if (!getimagesize($file['tmp_name'])) {
+        $image_info = getimagesize($file['tmp_name']);
+        if ($image_info === false || ($image_info['mime'] ?? '') !== $mime_type) {
             return ['error' => 'Invalid image file.'];
         }
     }
@@ -321,7 +323,6 @@ function get_extensions_for_mime_type($mime_type) {
         'image/jpeg' => ['jpg', 'jpeg'],
         'image/png' => ['png'],
         'image/gif' => ['gif'],
-        'image/svg+xml' => ['svg'],
         'image/webp' => ['webp'],
         'application/pdf' => ['pdf'],
         'application/msword' => ['doc'],
@@ -402,7 +403,7 @@ function security_error($title, $message, $status_code = 403, $detailed_error = 
                 margin-top: 0;
             }
             a {
-                color: #3498db;
+                color: #5000c9;
                 text-decoration: none;
             }
             a:hover {
@@ -435,6 +436,8 @@ function validate_input($data, $rules) {
     foreach ($rules as $field => $rule_string) {
         $rules_array = explode('|', $rule_string);
         $value = $data[$field] ?? null;
+        if (!is_scalar($value) && $value !== null) { $value = null; }
+        if ($value !== null) { $value = (string)$value; }
         
         foreach ($rules_array as $rule) {
             // Check if rule has parameters

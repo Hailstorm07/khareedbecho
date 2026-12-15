@@ -1,23 +1,7 @@
 <?php
 require 'db_config.php';
-
-
-  $id  = $_POST["id"];
-  $post = $_POST;
-
-  $sql = "UPDATE area SET areaname = '".$post['areaname']."' 
-
-    WHERE id = '".$id."'";
-
-  $result = $con->query($sql);
-
-
-  $sql = "SELECT * FROM area WHERE id = '".$id."'"; 
-
-  $result = $con->query($sql);
-
-  $data = $result->fetch_assoc();
-
-
-echo json_encode($data);
-?>
+$id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+$name = trim($_POST['areaname'] ?? '');
+kb_execute($con, "UPDATE area SET areaname = ? WHERE id = ?", 'si', [$name, $id]);
+$row = kb_fetch_one($con, "SELECT id, areaname FROM area WHERE id = ?", 'i', [$id]);
+kb_json($row);

@@ -46,21 +46,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
             'message' => 'Invalid form submission. Please try again.'
         ];
     } else {
-        // Get form data
-        $user_id = isset($_POST['user_id']) ? intval($_POST['user_id']) : 0;
-        $token_id = isset($_POST['token_id']) ? intval($_POST['token_id']) : 0;
-        $password = $_POST['password'] ?? '';
-        $confirm_password = $_POST['confirm_password'] ?? '';
+        // Re-verify the token from the URL on POST and derive the user from
+        // it. Posted user_id/token_id values are never trusted: trusting
+        // them would let anyone reset any account's password.
+        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+        $confirm_password = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
         
-        // Validate passwords match
-        if ($password !== $confirm_password) {
+        if (empty($token) || empty($verification_result['success'])) {
+            $reset_result = [
+                'success' => false,
+                'message' => 'Invalid or expired password reset link. Please request a new one.'
+            ];
+        } elseif ($password !== $confirm_password) {
             $reset_result = [
                 'success' => false,
                 'message' => 'Passwords do not match.'
             ];
         } else {
             // Process password reset
-            $reset_result = resetPassword($user_id, $token_id, $password);
+            $reset_result = resetPassword((int)$verification_result['user_id'], (int)$verification_result['token_id'], $password);
         }
     }
 }
@@ -69,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Reset Password - Khareed Becho</title>
+    <title>Reset Password - KhareedBecho</title>
     <?php include("template/head.php"); ?>
     <style>
         .reset-container {
@@ -112,21 +116,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
         }
         
         .reset-form .form-control:focus {
-            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
-            border-color: #3498db;
+            box-shadow: 0 0 0 0.25rem rgba(80, 0, 201, 0.25);
+            border-color: #5000c9;
         }
         
         .reset-form .btn-primary {
             height: 46px;
             border-radius: 6px;
             font-size: 16px;
-            background-color: #3498db;
-            border-color: #3498db;
+            background-color: #5000c9;
+            border-color: #5000c9;
         }
         
         .reset-form .btn-primary:hover {
-            background-color: #2980b9;
-            border-color: #2980b9;
+            background-color: #3d009e;
+            border-color: #3d009e;
         }
         
         .reset-footer {
@@ -187,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
     <div class="container py-5">
         <div class="reset-container">
             <div class="reset-logo">
-                <img src="images/logo.png" alt="Khareed Becho Logo">
+                <img src="images/logo.svg" alt="KhareedBecho Logo">
             </div>
             
             <h2 class="reset-title">Reset Your Password</h2>
@@ -210,8 +214,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
                         <!-- Show the form again if the token is valid but password reset failed -->
                         <form class="reset-form" action="" method="post">
                             <?php echo csrf_token_field('password_reset_form'); ?>
-                            <input type="hidden" name="user_id" value="<?php echo intval($verification_result['user_id']); ?>">
-                            <input type="hidden" name="token_id" value="<?php echo intval($verification_result['token_id']); ?>">
                             
                             <div class="mb-3">
                                 <label for="password" class="form-label">New Password</label>
@@ -271,8 +273,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
                 
                 <form class="reset-form" action="" method="post">
                     <?php echo csrf_token_field('password_reset_form'); ?>
-                    <input type="hidden" name="user_id" value="<?php echo intval($verification_result['user_id']); ?>">
-                    <input type="hidden" name="token_id" value="<?php echo intval($verification_result['token_id']); ?>">
                     
                     <div class="mb-3">
                         <label for="password" class="form-label">New Password</label>
