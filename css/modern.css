@@ -1159,6 +1159,10 @@ img.product-card-img, .listing-card > img, .ad-card > img,
     width: 100%;
     aspect-ratio: 4 / 3;
     height: auto;
+    /* The wrapper rule above sets padding-top:75% on .product-card-img;
+       on an <img> that padding pushes the picture out of view, leaving
+       a blank tinted panel. Reset it for actual images. */
+    padding-top: 0;
     object-fit: cover;
     background-color: var(--primary-tint);
 }

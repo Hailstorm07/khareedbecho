@@ -16,7 +16,7 @@
 <!-- Custom styles (all verified to exist locally) -->
 <link href="css/style.css" rel="stylesheet">
 <link href="css/responsive-components.css" rel="stylesheet">
-<link href="css/modern.css" rel="stylesheet">
+<link href="css/modern.css?v=2" rel="stylesheet">
 <link href="css/header-custom.css" rel="stylesheet">
 <link href="css/image-optimization.css" rel="stylesheet">
 <link href="assets/css/profile-button.css" rel="stylesheet">
