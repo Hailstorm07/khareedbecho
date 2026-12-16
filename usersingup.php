@@ -341,7 +341,7 @@ if (isset($formData['confirm_password'])) {
         <div class="container">
             <div class="register-container">
                 <div class="register-logo">
-                    <img src="images/logo.svg" alt="KhareedBecho Logo">
+                    <img src="assets/images/khareed-becho-logo.svg" alt="KhareedBecho Logo">
                     <h2>Create an Account</h2>
                     <p class="text-muted">Join our community and start buying and selling!</p>
                 </div>

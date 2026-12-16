@@ -6,7 +6,7 @@ $kbUserName = isset($_SESSION['user_name']) ? (string) $_SESSION['user_name'] : 
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Main navigation">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="index.php" aria-label="KhareedBecho home">
-                <img src="images/logo.svg" alt="KhareedBecho" class="logo-img" style="height: 40px; width: auto;">
+                <img src="assets/images/khareed-becho-logo-white.svg" alt="KhareedBecho" class="logo-img" style="height: 40px; width: auto;">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>

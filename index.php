@@ -15,10 +15,13 @@ if (!function_exists('kb_image_src')) {
         if ($image === '') {
             return 'images/placeholder.svg';
         }
-        if (preg_match('#^https?://#i', $image) || strpos($image, 'images/') === 0 || strpos($image, '/') === 0) {
+        if (preg_match('#^https?://#i', $image)) {
             return $image;
         }
-        return 'images/' . $image;
+        $path = (strpos($image, 'images/') === 0 || strpos($image, '/') === 0) ? ltrim($image, '/') : 'images/' . $image;
+        // Seeded listings reference image files that were never uploaded;
+        // show the branded placeholder instead of a broken image.
+        return file_exists(__DIR__ . '/' . $path) ? $path : 'images/placeholder.svg';
     }
 }
 if (!function_exists('kb_product_card')) {

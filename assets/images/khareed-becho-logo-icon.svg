@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
-  <rect width="60" height="60" rx="12" fill="#4A6FFF"/>
+  <rect width="60" height="60" rx="12" fill="#5000c9"/>
   <!-- Shopping bag icon -->
   <path d="M20 15 L40 15 L42 45 L18 45 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.5"/>
   <path d="M20 15 C20 10, 30 5, 40 15" fill="none" stroke="#ffffff" stroke-width="1.5"/>
   <!-- Coin/exchange icon -->
-  <circle cx="30" cy="30" r="10" fill="#9543FF" fill-opacity="0.8"/>
+  <circle cx="30" cy="30" r="10" fill="#9e67e0" fill-opacity="0.8"/>
   <path d="M30 24 L30 36 M26 28 L34 32" stroke="white" stroke-width="2"/>
   <!-- KB Initials -->
   <text x="20" y="54" font-family="Arial, sans-serif" font-weight="bold" font-size="10" fill="#ffffff">K B</text>

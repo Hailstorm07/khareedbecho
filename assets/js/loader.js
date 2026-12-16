@@ -1,46 +1,57 @@
 /**
  * KhareedBecho Page Loader
+ *
+ * Non-blocking: only appears if the page is genuinely slow (>400ms),
+ * never intercepts clicks, and always removes itself within 1.8s —
+ * previously it flashed over already-rendered pages and could stick
+ * until every CDN asset finished loading.
  */
+(function () {
+  var shown = false;
+  var container = null;
 
-// Create the loader element when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
-  // Create loader container
-  const loaderContainer = document.createElement('div');
-  loaderContainer.className = 'kb-page-loading';
-  
-  // Create logo element
-  const logoElement = document.createElement('img');
-  logoElement.src = './assets/images/khareed-becho-logo-animated.svg';
-  logoElement.alt = 'KhareedBecho Loading';
-  logoElement.className = 'kb-spinner-logo';
-  
-  // Create spinner element
-  const spinnerElement = document.createElement('div');
-  spinnerElement.className = 'kb-spinner';
-  
-  // Create loading text
-  const loadingText = document.createElement('div');
-  loadingText.className = 'kb-loading-text';
-  loadingText.textContent = 'Loading...';
-  
-  // Append elements to container
-  loaderContainer.appendChild(logoElement);
-  loaderContainer.appendChild(spinnerElement);
-  loaderContainer.appendChild(loadingText);
-  
-  // Append to body
-  document.body.appendChild(loaderContainer);
-  
-  // Remove loader when page is fully loaded
-  window.addEventListener('load', function() {
-    // Add 'loaded' class to fade out
-    loaderContainer.classList.add('loaded');
-    
-    // Remove from DOM after animation completes
-    setTimeout(function() {
-      if (document.body.contains(loaderContainer)) {
-        document.body.removeChild(loaderContainer);
-      }
+  function hide() {
+    if (!container) return;
+    container.classList.add('loaded');
+    var el = container;
+    container = null;
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
     }, 300);
-  });
-}); 
+  }
+
+  function show() {
+    if (shown || !document.body) return;
+    shown = true;
+    container = document.createElement('div');
+    container.className = 'kb-page-loading';
+    container.setAttribute('aria-hidden', 'true');
+
+    var spinner = document.createElement('div');
+    spinner.className = 'kb-spinner';
+    container.appendChild(spinner);
+
+    var text = document.createElement('div');
+    text.className = 'kb-loading-text';
+    text.textContent = 'Loading...';
+    container.appendChild(text);
+
+    document.body.appendChild(container);
+    // Hard failsafe: never stay on screen.
+    setTimeout(hide, 1800);
+  }
+
+  var showTimer = setTimeout(show, 400);
+
+  function ready() {
+    clearTimeout(showTimer);
+    hide();
+  }
+
+  if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    ready();
+  } else {
+    document.addEventListener('DOMContentLoaded', ready);
+  }
+  window.addEventListener('load', ready);
+})();

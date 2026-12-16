@@ -191,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
     <div class="container py-5">
         <div class="reset-container">
             <div class="reset-logo">
-                <img src="images/logo.svg" alt="KhareedBecho Logo">
+                <img src="assets/images/khareed-becho-logo.svg" alt="KhareedBecho Logo">
             </div>
             
             <h2 class="reset-title">Reset Your Password</h2>

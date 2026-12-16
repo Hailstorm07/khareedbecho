@@ -1,4 +1,17 @@
-<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
-  <rect width="800" height="600" fill="#f0f0f0"/>
-  <text x="400" y="300" font-family="Arial" font-size="24" text-anchor="middle" fill="#999">Product Image</text>
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KhareedBecho product image placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#efe6ff"/>
+      <stop offset="1" stop-color="#d9c8f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g transform="translate(340,190) scale(2.4)">
+    <path d="M30 15 L40 15 L42 45 L28 45 Z" fill="#5000c9"/>
+    <path d="M30 15 C30 10, 35 5, 40 15" fill="none" stroke="#5000c9" stroke-width="2"/>
+    <circle cx="35" cy="30" r="8" fill="#9e67e0" fill-opacity="0.85"/>
+    <path d="M35 25 L35 35 M32 28 L38 32" stroke="#ffffff" stroke-width="1.8"/>
+  </g>
+  <text x="400" y="400" font-family="Arial, sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#5000c9">KhareedBecho</text>
+  <text x="400" y="438" font-family="Arial, sans-serif" font-size="19" text-anchor="middle" fill="#6b5b8f">No photo uploaded by seller</text>
 </svg>

@@ -3,11 +3,11 @@
   <!-- Logo Background -->
   <defs>
     <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#4A6FFF;stop-opacity:1">
-        <animate attributeName="stop-color" values="#4A6FFF;#9543FF;#4A6FFF" dur="3s" repeatCount="indefinite" />
+      <stop offset="0%" style="stop-color:#5000c9;stop-opacity:1">
+        <animate attributeName="stop-color" values="#5000c9;#9e67e0;#5000c9" dur="3s" repeatCount="indefinite" />
       </stop>
-      <stop offset="100%" style="stop-color:#9543FF;stop-opacity:1">
-        <animate attributeName="stop-color" values="#9543FF;#4A6FFF;#9543FF" dur="3s" repeatCount="indefinite" />
+      <stop offset="100%" style="stop-color:#9e67e0;stop-opacity:1">
+        <animate attributeName="stop-color" values="#9e67e0;#5000c9;#9e67e0" dur="3s" repeatCount="indefinite" />
       </stop>
     </linearGradient>
   </defs>
@@ -61,13 +61,13 @@
   
   <!-- Company Name with Animation -->
   <text x="55" y="30" font-family="Arial, sans-serif" font-weight="bold" font-size="16">
-    <tspan fill="#4A6FFF">
+    <tspan fill="#5000c9">
       Khareed
-      <animate attributeName="fill" values="#4A6FFF;#6A8FFF;#4A6FFF" dur="3s" repeatCount="indefinite" />
+      <animate attributeName="fill" values="#5000c9;#6A8FFF;#5000c9" dur="3s" repeatCount="indefinite" />
     </tspan>
-    <tspan fill="#9543FF">
+    <tspan fill="#9e67e0">
       Becho
-      <animate attributeName="fill" values="#9543FF;#B563FF;#9543FF" dur="3s" repeatCount="indefinite" />
+      <animate attributeName="fill" values="#9e67e0;#B563FF;#9e67e0" dur="3s" repeatCount="indefinite" />
     </tspan>
   </text>
   

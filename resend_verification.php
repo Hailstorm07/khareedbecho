@@ -111,7 +111,7 @@ if (empty($user_id)) {
     <div class="container py-5">
         <div class="verification-container">
             <div class="verification-logo">
-                <img src="images/logo.svg" alt="KhareedBecho Logo">
+                <img src="assets/images/khareed-becho-logo.svg" alt="KhareedBecho Logo">
             </div>
             
             <h2 class="verification-title">Email Verification</h2>

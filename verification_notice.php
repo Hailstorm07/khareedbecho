@@ -183,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="container py-5">
         <div class="verification-container">
             <div class="verification-logo">
-                <img src="images/logo.svg" alt="KhareedBecho Logo">
+                <img src="assets/images/khareed-becho-logo.svg" alt="KhareedBecho Logo">
             </div>
             
             <?php if ($result !== null): ?>
