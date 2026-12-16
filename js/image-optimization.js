@@ -1,8 +1,12 @@
+// NOTE: addImagePlaceholders() was removed 2026-12-16 — it wrapped
+// every <img> (product cards, footer logo) in a shimmer overlay and
+// set opacity 0, restoring only on onload; lazy/cached images stayed
+// invisible behind blank panels.
+
 document.addEventListener('DOMContentLoaded', function() {
     initLazyLoading();
     setupResponsiveImages();
     initImageUploadOptimization();
-    addImagePlaceholders();
 });
 
 function initLazyLoading() {
@@ -168,75 +172,4 @@ function addImagePreviewFunctionality() {
             }
         });
     });
-}
-
-function addImagePlaceholders() {
-    const contentImages = document.querySelectorAll('img:not(.navbar-brand img):not(.logo img)');
-    
-    contentImages.forEach(img => {
-        if (img.parentNode.classList.contains('image-container')) return;
-        
-        const wrapper = document.createElement('div');
-        wrapper.className = 'image-container';
-        wrapper.style.position = 'relative';
-        wrapper.style.overflow = 'hidden';
-        wrapper.style.backgroundColor = '#f0f0f0';
-        
-        if (img.width && img.height) {
-            wrapper.style.width = img.width + 'px';
-            wrapper.style.height = img.height + 'px';
-        } else {
-            wrapper.style.width = '100%';
-            const aspectRatio = img.getAttribute('height') && img.getAttribute('width') ?
-                (img.getAttribute('height') / img.getAttribute('width') * 100) : 75;
-            
-            wrapper.style.paddingTop = aspectRatio + '%';
-        }
-        
-        const placeholder = document.createElement('div');
-        placeholder.className = 'placeholder';
-        placeholder.style.position = 'absolute';
-        placeholder.style.top = '0';
-        placeholder.style.left = '0';
-        placeholder.style.width = '100%';
-        placeholder.style.height = '100%';
-        placeholder.style.background = 'linear-gradient(90deg, #f0f0f0 0%, #e0e0e0 50%, #f0f0f0 100%)';
-        placeholder.style.backgroundSize = '200% 100%';
-        placeholder.style.animation = 'shimmer 1.5s infinite';
-        
-        img.parentNode.insertBefore(wrapper, img);
-        wrapper.appendChild(placeholder);
-        
-        img.style.position = 'absolute';
-        img.style.top = '0';
-        img.style.left = '0';
-        img.style.width = '100%';
-        img.style.height = '100%';
-        img.style.objectFit = 'cover';
-        img.style.opacity = '0';
-        img.style.transition = 'opacity 0.3s ease';
-        wrapper.appendChild(img);
-        
-        if (img.complete) {
-            img.style.opacity = '1';
-            placeholder.style.opacity = '0';
-        } else {
-            img.onload = function() {
-                img.style.opacity = '1';
-                placeholder.style.opacity = '0';
-            };
-        }
-    });
-    
-    if (!document.getElementById('shimmer-keyframes')) {
-        const style = document.createElement('style');
-        style.id = 'shimmer-keyframes';
-        style.textContent = `
-            @keyframes shimmer {
-                0% { background-position: -200% 0; }
-                100% { background-position: 200% 0; }
-            }
-        `;
-        document.head.appendChild(style);
-    }
 }
