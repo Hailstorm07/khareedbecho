@@ -12,6 +12,7 @@ if(isset($_POST['login'])){
     $admin = verifyAdminLogin($uname, $upass);
     
     if ($admin) {
+        session_regenerate_id(true);
         // Set session variables
         $_SESSION['admin_id'] = $admin['id'];
         $_SESSION['username'] = $admin['username'];

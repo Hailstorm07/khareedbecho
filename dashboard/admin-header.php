@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <title>Khareed Becho Admin Dashboard</title>
+    <?php if (session_status() === PHP_SESSION_NONE) { session_start(); }
+    if (empty($_SESSION['admin_csrf_token'])) { $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32)); } ?>
+    <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION['admin_csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Khareed Becho Admin Dashboard - Powerful management tools for your marketplace">
 
@@ -25,6 +28,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>$.ajaxSetup({headers:{'X-CSRF-Token':document.querySelector('meta[name="csrf-token"]').content}});</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/twbs-pagination/1.4.2/jquery.twbsPagination.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <script>

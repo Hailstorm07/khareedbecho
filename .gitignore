@@ -90,4 +90,5 @@ cache/
 # yarn.lock
 
 # XAMPP specific
-.htaccess.local
+.htaccess.localdatabase/*.zip
+database/*.sql

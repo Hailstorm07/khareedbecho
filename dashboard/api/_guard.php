@@ -30,3 +30,18 @@ if (isset($_SESSION['admin_login_time']) && (time() - $_SESSION['admin_login_tim
     kb_api_unauthorized('Session expired');
 }
 $_SESSION['admin_login_time'] = time();
+
+// CSRF: every mutation (non-GET) must carry the session token, either as
+// X-CSRF-Token header (dashboard AJAX sets it via ajaxSetup) or csrf_token field.
+if (empty($_SESSION['admin_csrf_token'])) {
+    $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
+}
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+    $kbToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '');
+    if (!is_string($kbToken) || !hash_equals($_SESSION['admin_csrf_token'], $kbToken)) {
+        http_response_code(403);
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'error', 'message' => 'Invalid CSRF token']);
+        exit;
+    }
+}

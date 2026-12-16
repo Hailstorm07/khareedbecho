@@ -13,14 +13,14 @@ class Database {
         try {
             
             $this->host = getenv('DB_HOST') ?: 'localhost';
-            $this->username = getenv('DB_USERNAME') ?: 'root';
+            $this->username = getenv('DB_USERNAME') ?: '';
             $this->password = getenv('DB_PASSWORD') ?: '';
             $this->database = getenv('DB_DATABASE') ?: 'buynsell';
             
             $this->conn = new mysqli($this->host, $this->username, $this->password);
             
             if ($this->conn->connect_error) {
-                throw new Exception("Connection failed: " . $this->conn->connect_error);
+                error_log("DB connection failed: " . $this->conn->connect_error); throw new Exception("Database unavailable");
             }
             
             if ($this->conn->select_db($this->database)) {
@@ -33,13 +33,13 @@ class Database {
                     // Create database if neither exists
                     $sql = "CREATE DATABASE IF NOT EXISTS {$this->database}";
                     if ($this->conn->query($sql) !== TRUE) {
-                        throw new Exception("Error creating database: " . $this->conn->error);
+                        error_log("DB create failed: " . $this->conn->error); throw new Exception("Database unavailable");
                     }
                     $this->conn->select_db($this->database);
                 }
             }
         } catch (Exception $e) {
-            die("Database connection error: " . $e->getMessage());
+            error_log($e->getMessage()); die("Database unavailable. Please try again later.");
         }
     }
     
@@ -77,7 +77,7 @@ class Database {
             $stmt = $this->conn->prepare($sql);
             
             if ($stmt === false) {
-                throw new Exception("Failed to prepare statement: " . $this->conn->error);
+                error_log("DB prepare failed: " . $this->conn->error); throw new Exception("Database error");
             }
             
             if (!empty($params)) {
@@ -90,12 +90,12 @@ class Database {
             }
             
             if (!$stmt->execute()) {
-                throw new Exception("Failed to execute statement: " . $stmt->error);
+                error_log("DB execute failed: " . $stmt->error); throw new Exception("Database error");
             }
             
             return $stmt;
         } catch (Exception $e) {
-            die("Query execution error: " . $e->getMessage());
+            error_log($e->getMessage()); die("Database error. Please try again later.");
         }
     }
     
