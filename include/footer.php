@@ -11,7 +11,7 @@ $kbFooterLoggedIn = !empty($_SESSION['user_id']) || !empty($_SESSION['user_name'
     <div class="container">
         <div class="row gy-4">
             <div class="col-md-4">
-                <img src="assets/images/khareed-becho-logo-white.svg" alt="KhareedBecho" class="footer-logo mb-3" style="max-height: 48px; width: auto;">
+                <img src="assets/images/khareed-becho-logo-white.svg?v=2" alt="KhareedBecho" class="footer-logo mb-3" style="max-height: 48px; width: auto;">
                 <p class="mb-2">KhareedBecho is a marketplace exclusively for IGNTU students to buy and sell used items within the campus community.</p>
             </div>
             <div class="col-md-4">

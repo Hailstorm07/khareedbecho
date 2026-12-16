@@ -15,7 +15,7 @@ if (!function_exists('kb_image_src')) {
     function kb_image_src($image) {
         $image = trim((string) ($image ?? ''));
         if ($image === '') {
-            return 'images/placeholder.svg';
+            return 'images/placeholder.svg?v=2';
         }
         if (preg_match('#^https?://#i', $image)) {
             return $image;
@@ -23,7 +23,7 @@ if (!function_exists('kb_image_src')) {
         $path = (strpos($image, 'images/') === 0 || strpos($image, '/') === 0) ? ltrim($image, '/') : 'images/' . $image;
         // Seeded listings reference image files that were never uploaded;
         // show the branded placeholder instead of a broken image.
-        return file_exists(__DIR__ . '/' . $path) ? $path : 'images/placeholder.svg';
+        return file_exists(__DIR__ . '/' . $path) ? $path : 'images/placeholder.svg?v=2';
     }
 }
 if (!function_exists('kb_product_card')) {
@@ -48,7 +48,7 @@ if (!function_exists('kb_product_card')) {
         ?>
         <article class="card product-card h-100 shadow-sm">
             <a href="itemDetails.php?details=<?php echo $id; ?>" aria-label="View details for <?php echo kb_e($title); ?>">
-                <img src="<?php echo kb_e(kb_image_src($row['image'] ?? '')); ?>" class="card-img-top product-card-img" alt="<?php echo kb_e($title); ?>" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg';">
+                <img src="<?php echo kb_e(kb_image_src($row['image'] ?? '')); ?>" class="card-img-top product-card-img" alt="<?php echo kb_e($title); ?>" loading="lazy" onerror="this.onerror=null;this.src='images/placeholder.svg?v=2';">
             </a>
             <div class="card-body d-flex flex-column">
                 <h3 class="card-title h5"><a class="text-decoration-none" href="itemDetails.php?details=<?php echo $id; ?>"><?php echo kb_e($title); ?></a></h3>
