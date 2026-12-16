@@ -293,13 +293,15 @@ include("include/bannar.php");
                             <img src="<?php echo kb_e(kb_avatar_src($product['user_profile_picture'] ?? '')); ?>" class="rounded-circle" width="60" height="60" alt="Seller profile picture" style="object-fit: cover;" onerror="this.onerror=null;this.src='images/default-avatar.png';">
                             <div>
                                 <p class="mb-1 fw-bold"><?php echo kb_e($sellerName); ?></p>
-                                <?php if ($sellerEmail !== '') { ?>
+                                <?php if ($sellerEmail !== '' && !empty($_SESSION['user_id'])) { ?>
                                     <p class="mb-1 small"><i class="fas fa-envelope" aria-hidden="true"></i> <a href="mailto:<?php echo kb_e($sellerEmail); ?>"><?php echo kb_e($sellerEmail); ?></a></p>
                                 <?php } ?>
-                                <?php if ($sellerPhone !== '') { ?>
+                                <?php if ($sellerPhone !== '' && !empty($_SESSION['user_id'])) { ?>
                                     <p class="mb-0 small"><i class="fas fa-phone" aria-hidden="true"></i> <a href="tel:<?php echo kb_e($sellerPhone); ?>"><?php echo kb_e($sellerPhone); ?></a></p>
                                 <?php } ?>
-                                <?php if ($sellerEmail === '' && $sellerPhone === '') { ?>
+                                <?php if (empty($_SESSION['user_id'])) { ?>
+                                    <p class="mb-0 small text-muted"><a href="login.php">Log in</a> to see seller contact details.</p>
+                                <?php } elseif ($sellerEmail === '' && $sellerPhone === '') { ?>
                                     <p class="mb-0 small text-muted">No contact details provided for this ad.</p>
                                 <?php } ?>
                             </div>
@@ -313,11 +315,14 @@ include("include/bannar.php");
                     <div class="card-body text-center">
                         <img src="<?php echo kb_e(kb_avatar_src($product['user_profile_picture'] ?? '')); ?>" class="rounded-circle mb-2" width="80" height="80" alt="Seller profile picture" style="object-fit: cover;" onerror="this.onerror=null;this.src='images/default-avatar.png';">
                         <h2 class="h5 mb-3"><?php echo kb_e($sellerName); ?></h2>
-                        <?php if ($sellerPhone !== '') { ?>
+                        <?php if ($sellerPhone !== '' && !empty($_SESSION['user_id'])) { ?>
                             <a href="tel:<?php echo kb_e($sellerPhone); ?>" class="btn btn-success w-100 mb-2"><i class="fas fa-phone-alt" aria-hidden="true"></i> Call Seller</a>
                         <?php } ?>
-                        <?php if ($sellerEmail !== '') { ?>
+                        <?php if ($sellerEmail !== '' && !empty($_SESSION['user_id'])) { ?>
                             <a href="mailto:<?php echo kb_e($sellerEmail); ?>?subject=<?php echo kb_e(rawurlencode('Inquiry about ' . $title)); ?>" class="btn btn-primary w-100 mb-2"><i class="fas fa-envelope" aria-hidden="true"></i> Email Seller</a>
+                        <?php } ?>
+                        <?php if (empty($_SESSION['user_id'])) { ?>
+                            <a href="login.php" class="btn btn-primary w-100 mb-2">Log in to Contact Seller</a>
                         <?php } ?>
                         <a href="catWiseItems.php" class="btn btn-outline-secondary w-100">Browse All Ads</a>
                     </div>

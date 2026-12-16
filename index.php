@@ -160,6 +160,7 @@ include("include/bannar.php");
         <div class="row mb-4">
             <div class="col-12 text-center">
                 <h2>Latest Ads</h2>
+                <p class="text-muted">Sample listings shown for demonstration — post your own ad to sell on campus.</p>
                 <p>The newest items posted by students</p>
             </div>
         </div>

@@ -17,6 +17,21 @@ $customCssPath = 'assets/css/adpost-custom.css';
 
 $formErrors = [];
 $formData = [];
+// Prefill contact fields from the signed-in profile.
+$kbCurrentUserId = (int)($_SESSION['user_id'] ?? $_SESSION['id'] ?? 0);
+if ($kbCurrentUserId > 0) {
+    $kbStmt = $con->prepare("SELECT email, phone FROM users WHERE id = ?");
+    if ($kbStmt) {
+        $kbStmt->bind_param("i", $kbCurrentUserId);
+        $kbStmt->execute();
+        $kbRow = $kbStmt->get_result()->fetch_assoc();
+        if ($kbRow) {
+            $formData['email'] = $kbRow['email'] ?? '';
+            $formData['phone'] = $kbRow['phone'] ?? '';
+        }
+        $kbStmt->close();
+    }
+}
 $adPostSuccess = false;
 
 if (isset($_POST['submit'])) {
@@ -279,42 +294,6 @@ if ($subareasResult) {
     <link rel="stylesheet" href="assets/css/adpost-custom.css">
     <link rel="stylesheet" href="css/form-progress.css">
     
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
-    
-    <!-- Firebase Configuration -->
-    <?php echo getFirebaseConfigScript(); ?>
-    
-    <!-- Fallback Firebase Configuration (in case the above fails) -->
-    <script>
-        // If Firebase is not initialized by the PHP script, initialize it here
-        document.addEventListener('DOMContentLoaded', function() {
-            // Check if Firebase is already initialized
-            if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) {
-                console.log("Using fallback Firebase configuration");
-                // Firebase configuration from config/firebase-config.php
-                const firebaseConfig = {
-                    apiKey: "AIzaSyCQVYRZ1i789Ig34kbHFE4nZ26PLXN6WYk",
-                    authDomain: "khareed-becho.firebaseapp.com",
-                    projectId: "khareed-becho",
-                    storageBucket: "khareed-becho.firebasestorage.app",
-                    messagingSenderId: "1009706143731",
-                    appId: "1:1009706143731:web:92c2e0dc09a3a14c1f8c86"
-                };
-                
-                try {
-                    // Initialize Firebase with the fallback config
-                    firebase.initializeApp(firebaseConfig);
-                    console.log("Firebase initialized with fallback configuration");
-                    // Make it available to the global scope
-                    window.firebaseConfig = firebaseConfig;
-                } catch (error) {
-                    console.error("Failed to initialize Firebase with fallback config:", error);
-                }
-            }
-        });
-    </script>
     
     <style>
         #image-preview-container {
@@ -506,7 +485,7 @@ if ($subareasResult) {
                             <div class="mb-3">
                                 <label for="images" class="form-label">Upload Images (Max 5)</label>
                                 
-                                <div id="firebase-upload-container">
+                                <div id="firebase-upload-container" style="display: none;">
                                     <input type="file" class="form-control" id="images" name="images[]" multiple accept="image/jpeg,image/png,image/gif,image/webp">
                                     <div class="firebase-upload-progress">
                                         <div class="firebase-upload-progress-bar"></div>
@@ -514,19 +493,19 @@ if ($subareasResult) {
                                     <div id="upload-status" class="mt-2 small text-muted"></div>
                                     <div class="mt-2">
                                         <button type="button" class="btn btn-sm btn-link text-muted" id="use-traditional-upload">
-                                            Upload taking too long? Click here for traditional upload
+                                            
                                         </button>
                                     </div>
                                 </div>
                                 
-                                <div id="traditional-upload-container" style="display: none;">
+                                <div id="traditional-upload-container">
                                     <input type="file" class="form-control" id="traditional-images" name="images[]" multiple accept="image/jpeg,image/png,image/gif,image/webp">
                                     <div class="mt-2 small text-muted">
                                         <i class="fas fa-info-circle"></i> Images will be uploaded when you submit the form
                                     </div>
                                     <div class="mt-2">
                                         <button type="button" class="btn btn-sm btn-link text-muted" id="use-firebase-upload">
-                                            Switch back to Firebase upload
+                                            
                                         </button>
                                     </div>
                                 </div>
@@ -540,7 +519,7 @@ if ($subareasResult) {
                                 <div class="file-upload-info mt-2">
                                     <small class="text-muted">
                                         <i class="fas fa-info-circle"></i> Supported formats: JPG, PNG, GIF, WebP (Max 5MB per image)<br>
-                                        <i class="fas fa-check-circle"></i> Images will be uploaded to Firebase Storage
+                                        <i class="fas fa-check-circle"></i> Images are uploaded securely with your ad
                                     </small>
                                 </div>
                                 <?php if (isset($formErrors['product_image'])): ?>

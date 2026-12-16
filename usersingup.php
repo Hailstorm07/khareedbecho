@@ -500,7 +500,7 @@ if (isset($formData['confirm_password'])) {
                     <div class="mb-3 form-check">
                         <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
                         <label class="form-check-label" for="terms">
-                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a>
+                            I agree to the <a href="terms.php" target="_blank" rel="noopener">Terms and Conditions</a> and <a href="privacy.php" target="_blank" rel="noopener">Privacy Policy</a>
                         </label>
                         <div class="invalid-feedback">
                             You must agree to the terms and conditions.

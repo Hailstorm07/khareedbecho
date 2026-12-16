@@ -2,6 +2,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="KhareedBecho - Buy and sell used items with ease">
 <meta name="author" content="KhareedBecho Team">
+<link rel="canonical" href="https://khareedbecho.infinityfreeapp.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KhareedBecho — IGNTU Student Marketplace">
+<meta property="og:description" content="Buy and sell used items with ease. The marketplace exclusively for IGNTU students.">
+<meta property="og:url" content="https://khareedbecho.infinityfreeapp.com/">
+<meta property="og:image" content="https://khareedbecho.infinityfreeapp.com/assets/images/khareed-becho-logo.svg">
+<meta name="twitter:card" content="summary">
 
 <!-- Favicon -->
 <link rel="icon" href="assets/images/khareed-becho-logo-icon.svg">
@@ -25,7 +32,7 @@
 
 <!-- PWA Meta Tags -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4A6FFF">
+<meta name="theme-color" content="#5000c9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
