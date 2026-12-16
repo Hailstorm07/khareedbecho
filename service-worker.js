@@ -3,7 +3,7 @@
 // Configuration variable for base URL - can be updated based on environment
 const BASE_URL = self.location.pathname.replace(/\/service-worker\.js$/, '');
 
-const CACHE_NAME = 'khareed-becho-v1';
+const CACHE_NAME = 'khareed-becho-v2';
 const ASSETS_TO_CACHE = [
   BASE_URL + '/',
   BASE_URL + '/index.php',
@@ -87,6 +87,21 @@ self.addEventListener('fetch', (event) => {
               return caches.match(BASE_URL + '/offline.html');
             });
         })
+    );
+    return;
+  }
+
+  // Code/art assets: network-first so deploys show up immediately,
+  // cache only as offline fallback.
+  if (/\.(css|js|svg)$/.test(event.request.url)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match(event.request))
     );
     return;
   }
